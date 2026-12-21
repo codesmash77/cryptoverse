@@ -3,7 +3,6 @@ import { Auth } from "@auth/core";
 import { accountSetup } from "../../lib/server/account";
 import { Heading } from "../../components/ui";
 export const dynamic="force-dynamic";
-export const metadata={title:"Account"};
 export default async function Account(){
   const setup=accountSetup();
   if(!setup)return <><Heading label="Account" title="Account access" detail="Cognito is not connected for this deployment. Public market tools do not require an account."/><p className="footnote">A deployment administrator can enable the existing identity provider without changing public market access.</p></>;

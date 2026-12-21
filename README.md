@@ -29,6 +29,6 @@ For same-origin migration, the retirement worker at /service-worker.js unregiste
 
 ![CryptoVerse cyberpunk dashboard showing the market overview in synthetic sample mode](docs/cryptoverse-dashboard.webp)
 
-[Mobile dashboard](docs/cryptoverse-mobile.webp) · [Crypto Analyzer](docs/cryptoverse-analyzer.webp) · [Asset detail](docs/cryptoverse-asset.png)
+[Mobile dashboard (light theme)](docs/cryptoverse-mobile.webp) · [Footer and site policies](docs/cryptoverse-footer.webp) · [Crypto Analyzer](docs/cryptoverse-analyzer.webp) · [Asset detail](docs/cryptoverse-asset.png)
 
 Screenshots use labeled synthetic sample data; the public app defaults to CoinLore.

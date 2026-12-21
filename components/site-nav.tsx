@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Preferences } from "./preferences";
+import "../app/navigation.css";
 
 const destinations = [
   { label: "Dashboard", href: "/" },
@@ -12,36 +15,100 @@ const destinations = [
   { label: "News", href: "/news" },
 ] as const;
 
+function AccountLink({ className, current, onClick }: {
+  className: string;
+  current: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <Link className={className} href="/account" prefetch={false}
+      aria-current={current ? "page" : undefined} onClick={onClick}>
+      Account
+    </Link>
+  );
+}
+
 export function SiteNav() {
   const pathname = usePathname();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const expanded = openPath !== null && openPath === pathname;
+  const active = destinations.find(({ href }) => pathname === href
+    || (href === "/cryptocurrencies" && pathname.startsWith("/crypto/")));
+  const currentLabel = active?.label ?? (pathname === "/account" ? "Account" : undefined);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const compact = window.matchMedia("(max-width: 1040px)");
+    const close = () => setOpenPath(null);
+    function dismissOutside(event: Event) {
+      if (event.target instanceof Node &&
+          !panel.current?.contains(event.target) && !trigger.current?.contains(event.target)) close();
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      close();
+      trigger.current?.focus();
+    }
+    function breakpoint(event: MediaQueryListEvent) {
+      if (!event.matches) close();
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    document.addEventListener("keydown", escape);
+    compact.addEventListener("change", breakpoint);
+    window.addEventListener("popstate", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      document.removeEventListener("keydown", escape);
+      compact.removeEventListener("change", breakpoint);
+      window.removeEventListener("popstate", close);
+    };
+  }, [expanded]);
+
+  function selectRoute(sameRoute: boolean) {
+    setOpenPath(null);
+    if (expanded && sameRoute) trigger.current?.focus();
+  }
+
   return (
-    <>
-      <div className="nav-brand-row">
-        <Link className="brand" href="/" aria-label="CryptoVerse home" prefetch={false}>
-          <span className="brand-mark" aria-hidden="true">⌭</span>CRYPTO<span>VERSE</span><sup>_</sup>
-        </Link>
-        <Link className="nav-account" href="/account" prefetch={false}
-          aria-current={pathname === "/account" ? "page" : undefined}>
-          Account
-        </Link>
-      </div>
-      <nav className="terminal-nav" aria-label="Main navigation">
+    <div className="cv-navigation" data-menu-open={expanded}>
+      <Link className="brand" href="/" aria-label="CryptoVerse home" prefetch={false}
+        onClick={() => selectRoute(pathname === "/")}>
+        <span className="brand-mark" aria-hidden="true">⌭</span>CRYPTO<span>VERSE</span><sup>_</sup>
+      </Link>
+      <button ref={trigger} type="button" className="cv-menu-toggle"
+        aria-expanded={expanded} aria-controls="cv-main-nav"
+        aria-label={currentLabel ? "Menu, current section: " + currentLabel : "Menu"}
+        onClick={() => setOpenPath(expanded ? null : pathname)}>
+        <span>{currentLabel ?? "Menu"}</span>
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor"
+          strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          {expanded ? <path d="m5 5 10 10M15 5 5 15"/> : <path d="M3 5h14M3 10h14M3 15h14"/>}
+        </svg>
+      </button>
+      <nav ref={panel} id="cv-main-nav" className="terminal-nav cv-compact-panel" aria-label="Main navigation">
+        <div className="cv-menu-caption">// TERMINAL NAVIGATION</div>
         <ul>
-          {destinations.map(({ label, href }) => {
-            const current = pathname === href
-              || (href === "/cryptocurrencies" && pathname.startsWith("/crypto/"));
-            return (
-              <li key={href}>
-                <Link className="terminal-nav-link" href={href} prefetch={false}
-                  aria-current={current ? (pathname === href ? "page" : "location") : undefined}>
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
+          {destinations.map(({ label, href }) => (
+            <li key={href}>
+              <Link className="terminal-nav-link" href={href} prefetch={false}
+                onClick={() => selectRoute(pathname === href)}
+                aria-current={active?.href === href ? (pathname === href ? "page" : "location") : undefined}>
+                {label}
+              </Link>
+            </li>
+          ))}
         </ul>
+        <AccountLink className="nav-account cv-menu-account" current={pathname === "/account"}
+          onClick={() => selectRoute(pathname === "/account")}/>
       </nav>
-      <span className="nav-status"><i aria-hidden="true"/> MARKET TERMINAL</span>
-    </>
+      <div className="cv-nav-utilities">
+        <AccountLink className="nav-account cv-wide-account" current={pathname === "/account"}/>
+        <div className="cv-nav-preferences"><Preferences/></div>
+      </div>
+    </div>
   );
 }

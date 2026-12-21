@@ -1,4 +1,5 @@
 "use client";
+import styles from "./market-polish.module.css";
 import { useMemo,useState,type ReactNode } from "react";
 import Link from "next/link";
 import { assets as sampleAssets, moneyCompact, usd, type Asset } from "../lib/market";
@@ -9,8 +10,14 @@ import { AssetTable } from "./market-grid";
 import { Change,Coin,CoinLink,Stats,Tape } from "./ui";
 
 import {useMarketRequest} from "./use-market";
-export function DataStatus({children,label}:{children:ReactNode;label:string}){return <div className="notice feed-status"><strong><i/> {label}</strong><span>{children}</span></div>;}
-const updated=(s:number|null)=>s?new Date(s).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"})+" UTC":"Update time unavailable";
+export function DataStatus({children,label}:{children:ReactNode;label:string}){
+  const state=label==="Live"?"live":label==="Delayed"?"delayed":label.includes("unavailable")||label==="Unavailable"?"unavailable":"neutral";
+  return <div className={styles.status} data-feed-state={state} role="status" aria-atomic="true">
+    <strong className={styles.statusLabel}><i aria-hidden="true"/> {label}</strong>
+    <span className={styles.statusDetail}>{children}</span>
+  </div>;
+}
+const updated=(s:number|null)=>s?new Date(s).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"medium",timeZone:"UTC"})+" UTC":"Update time unavailable";
 type Snapshot={assets:Asset[];global:GlobalMetrics|null;stamp:number|null;mode:"Live"|"Delayed"|"Unavailable"|"Sample";source:string;sample?:boolean};
 type Directory={rows:DirectoryRow[];count:number;issue:string|null;source?:string;sample?:boolean};
 type Detail={asset:Asset|null;detail:{description:string;tags:string[];references:{label:string;url:string}[];type:string;active:boolean|null}|null;pairs:MarketPair[];issue:string|null;sample?:boolean;source?:string};

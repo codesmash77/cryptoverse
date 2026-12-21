@@ -1,0 +1,89 @@
+/* Color choices use a document attribute so forms, portals and all routes share a palette. */
+:root {
+  color-scheme: dark;
+  --cv-control-surface: #191724;
+  --cv-control-edge: #3a344d;
+}
+:root[data-cv-theme="light"] {
+  color-scheme: light;
+  --bg: #f1eff8;
+  --panel: #fbfaff;
+  --panel2: #ebe7f7;
+  --line: #c9c0dc;
+  --ink: #241b38;
+  --muted: #554966;
+  --lime: #405900;
+  --violet: #5d3d9f;
+  --rose: #9f2844;
+  --control-edge: #b3a4cc;
+  --cv-control-surface: #f5f2fc;
+  --cv-control-edge: #b9abd0;
+}
+:root[data-cv-theme="light"] body {
+  background: radial-gradient(ellipse at 75% -10%, #e3d9fc 0%, transparent 37%), var(--bg);
+}
+:root[data-cv-theme="light"] :is(.nav nav, .terminal-nav-link, .tape-name, .tape a>span:not(.change), .hero p, .subheading p, .art-meta, .metric-top, .metric-top>span:nth-child(2), .records th, .chart-readout strong, .empty, .form-panel label, .compare-controls label, .facts dt) { color: var(--muted); }
+:root[data-cv-theme="light"] :is(.hero h1 em, .subheading h1 strong, .nav-status, .text-link, footer a, .notice strong) { color: var(--lime); }
+:root[data-cv-theme="light"] :is(.primary, .brand-mark, .skip:focus) {
+  background: #c9ee57; color: #203000;
+}
+:root[data-cv-theme="light"] .primary:hover { background: #ddfa83; color: #263500; }
+:root[data-cv-theme="light"] :is(.secondary, .segments, .table-top form, .form-panel input, .form-panel select, .compare-controls select, .directory input, .directories input, .news-filter input, .news-filter select, .pagination button, select option) {
+  background: #f7f3fd; border-color: var(--control-edge); color: var(--ink);
+}
+:root[data-cv-theme="light"] .secondary:hover { border-color: var(--violet); color: var(--violet); }
+:root[data-cv-theme="light"] .segments button { color: var(--muted); }
+:root[data-cv-theme="light"] .segments button[aria-pressed="true"] { background: #d4f16b; color: #223300; }
+:root[data-cv-theme="light"] .terminal-nav-link:hover,
+:root[data-cv-theme="light"] .records tbody tr:hover { background: #eae4f6; border-color: var(--line); color: var(--ink); }
+:root[data-cv-theme="light"] .terminal-nav-link[aria-current] { background: #e8e0f6; border-color: var(--control-edge); color: var(--violet); }
+:root[data-cv-theme="light"] .chip { background: #eee7fb; border-color: #c8badf; color: #4f327f; }
+:root[data-cv-theme="light"] .coin { background: color-mix(in srgb, var(--coin) 17%, #faf8ff); border-color: color-mix(in srgb, var(--coin) 38%, #d4cae3); color: color-mix(in srgb, var(--coin) 54%, #241b38); }
+:root[data-cv-theme="light"] .plot text { fill: #554966; }
+:root[data-cv-theme="light"] .chart-grid { stroke: #b9acca; }
+:root[data-cv-theme="light"] .chart-cross { stroke: #754eaf; }
+:root[data-cv-theme="light"] :is(.plot,.comparison-key,.hero-art) [stroke="#c4fb43"] { stroke: #526d19; }
+:root[data-cv-theme="light"] :is(.plot,.hero-art) [fill="#c4fb43"] { fill: #47671a; }
+:root[data-cv-theme="light"] .plot [stroke="#ad93ff"] { stroke: #7345bb; }
+:root[data-cv-theme="light"] .plot [fill="#ad93ff"] { fill: #7345bb; }
+:root[data-cv-theme="light"] .hero-art text:not([fill="#c4fb43"]) { fill: #534168; }
+:root[data-cv-theme="light"] :is(.nav-status, .notice, .tape, .eyebrow, .bottom-note) i { box-shadow: none; }
+:root[data-cv-theme="light"] .text-link:hover { color: #3b4f00; }
+:root[data-cv-theme="light"] .terminal-nav-link::after { box-shadow: none; }
+@media(max-width:610px) {
+  :root[data-cv-theme="light"] .terminal-nav-link { background: #f6f2fc; border-color: var(--line); }
+}
+
+.cv-preferences {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.cv-preference {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+}
+.cv-preference span {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cv-control-edge);
+  background: var(--cv-control-surface);
+  border-radius: 8px;
+}
+.cv-preference:is(:hover,[aria-pressed="true"]) span {
+  color: var(--violet);
+  border-color: var(--violet);
+}
+.cv-preference:focus-visible { outline-offset: -2px; }
+.cv-preference svg { width: 16px; height: 16px; }
