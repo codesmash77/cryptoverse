@@ -4,3 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Explicitly enable OpenNext for the production site; the initial hosted build
+# detected Next.js but did not install its server adapter.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -20,6 +20,7 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "5.16.13",
     "@types/node": "^24",
     "@types/react": "19.3.4",
     "@types/react-dom": "^19",
