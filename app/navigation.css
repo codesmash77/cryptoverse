@@ -10,23 +10,34 @@
 .cv-navigation a:focus-visible,.cv-navigation button:focus-visible{outline-offset:2px}
 .cv-navigation .cv-wide-account{min-height:44px}
 @media(max-width:1040px){
-  .cv-navigation{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding-block:1px}
+  .cv-navigation{grid-template-columns:minmax(max-content,1fr) max-content max-content;gap:7px;padding-block:1px}
   .cv-navigation .cv-wide-account{display:none}
   .cv-navigation .cv-menu-toggle{
-    grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:8px;
-    min-height:44px;min-width:44px;max-width:min(36vw,176px);padding:0 9px;border:1px solid #51465e;
-    color:var(--ink);background:var(--panel2);font:700 .74rem var(--mono);line-height:1.1;
+    grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:9px;
+    min-height:44px;min-width:44px;max-width:174px;padding:0 10px;border:1px solid var(--cv-control-edge);
+    border-radius:10px;color:var(--ink);background:var(--cv-control-surface);font:700 .74rem var(--mono);line-height:1.1;
   }
-  .cv-navigation .cv-menu-toggle>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cv-navigation .cv-menu-toggle>svg{flex:none;color:var(--lime)}
-  .cv-navigation .cv-menu-toggle[aria-expanded=true]{color:var(--lime);border-color:var(--violet)}
+  .cv-navigation .cv-menu-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cv-navigation .cv-menu-icon{flex:none;color:var(--lime)}
+  .cv-navigation .cv-menu-icon path{transform-box:fill-box;transform-origin:center}
+  .cv-navigation .cv-menu-toggle:is(:hover,[aria-expanded=true]){color:var(--violet);border-color:var(--violet)}
+  .cv-navigation .cv-menu-toggle[aria-expanded=true] .cv-menu-bar-top{transform:translateY(5px) rotate(45deg)}
+  .cv-navigation .cv-menu-toggle[aria-expanded=true] .cv-menu-bar-mid{opacity:0;transform:scaleX(.2)}
+  .cv-navigation .cv-menu-toggle[aria-expanded=true] .cv-menu-bar-bottom{transform:translateY(-5px) rotate(-45deg)}
   .cv-navigation .terminal-nav.cv-compact-panel{
     display:none;position:absolute;grid-area:auto;z-index:22;top:calc(100% + 5px);inset-inline-end:0;
-    width:min(100%,405px);margin:0;padding:12px;
-    background:var(--panel);border:1px solid #51465e;box-shadow:0 14px 35px #05040b80;
+    width:min(100%,405px);max-height:min(70vh,30rem);overflow-y:auto;overscroll-behavior:contain;
+    margin:0;padding:12px;border-radius:12px;transform-origin:top right;
+    background:linear-gradient(140deg,var(--panel2),var(--panel) 70%);
+    border:1px solid var(--cv-control-edge);box-shadow:0 14px 35px #05040b50;
   }
   .cv-navigation[data-menu-open=true] .terminal-nav.cv-compact-panel{display:block}
-  .cv-navigation .cv-menu-caption{display:block;margin:0 0 8px;color:var(--violet);font:700 .66rem var(--mono);letter-spacing:.08em}
+  .cv-navigation .cv-menu-caption{
+    display:flex;align-items:center;justify-content:space-between;gap:.25rem .7rem;flex-wrap:wrap;
+    margin:0 0 9px;padding:3px 2px 7px;border-bottom:1px solid var(--line);
+    color:var(--violet);font:700 .64rem var(--mono);letter-spacing:.055em;
+  }
+  .cv-navigation .cv-menu-caption strong{color:var(--muted);font-weight:650;letter-spacing:0}
   .cv-navigation .terminal-nav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
   .cv-navigation .terminal-nav-link{
     justify-content:flex-start;text-align:left;padding:7px 9px;background:var(--bg);border-color:var(--line);
@@ -36,14 +47,17 @@
   .cv-navigation .terminal-nav-link::after{transform-origin:left;right:auto;width:22px}
   .cv-navigation .cv-menu-account{display:inline-flex;margin-top:6px;min-height:44px;color:var(--muted)}
 }
-@media(max-width:390px){
-  .cv-navigation .cv-menu-toggle{padding-inline:7px;gap:5px;font-size:.68rem}
-  .cv-navigation .brand-mark{margin-right:5px}
-}
-@media(max-width:340px){
-  .cv-navigation .cv-menu-toggle>span{display:none}
+@media(max-width:520px){
+  /* Reserve the complete wordmark and two 44px preferences before the menu.
+     The current route remains announced and visible inside the disclosure. */
+  .cv-navigation{grid-template-columns:minmax(max-content,1fr) 44px max-content;gap:6px}
+  .cv-navigation .cv-menu-toggle{width:44px;max-width:none;padding:0}
+  .cv-navigation .cv-menu-label{display:none}
+  .cv-navigation .brand-mark{margin-right:6px}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:1040px){
-  .cv-navigation[data-menu-open=true] .cv-compact-panel{animation:cv-menu-reveal 140ms var(--control-ease) both}
+  .cv-navigation .cv-menu-toggle{transition:color 170ms var(--control-ease),border-color 170ms var(--control-ease)}
+  .cv-navigation .cv-menu-icon path{transition:transform 185ms var(--control-ease),opacity 140ms ease-out}
+  .cv-navigation[data-menu-open=true] .cv-compact-panel{animation:cv-menu-reveal 195ms var(--control-ease) both}
 }
-@keyframes cv-menu-reveal{from{opacity:.45;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes cv-menu-reveal{from{opacity:.25;transform:translateY(-7px)}to{opacity:1;transform:none}}

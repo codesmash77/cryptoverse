@@ -1,0 +1,49 @@
+.market-registry-label { display: none; }
+
+@media (max-width: 550px) {
+  /* Keep the five data cells and their semantic headers; change only the presentation. */
+  .market-registry.records .table-wrap { overflow: visible; }
+  .market-registry.records table, .market-registry.records tbody { display: block; min-width: 0; }
+  .market-registry.records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .market-registry.records tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: .45rem .5rem;
+    padding: .65rem .65rem .72rem;
+  }
+  .market-registry.records tbody td,
+  .market-registry.records tbody td:nth-child(n + 4) {
+    display: block;
+    padding: 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .market-registry.records td:first-child { grid-column: 1 / 3; }
+  .market-registry.records td.market-registry-price {
+    grid-column: 3;
+    justify-self: stretch;
+    text-align: right;
+    color: var(--ink);
+    font-size: clamp(.74rem, 3.2vw, .94rem);
+    font-weight: 700;
+  }
+  .market-registry.records td:nth-child(n + 3) { border-top: 1px solid var(--line); padding-top: .35rem; }
+  .market-registry-label {
+    display: block;
+    margin-bottom: .11rem;
+    color: var(--muted);
+    font: 600 .62rem/1.2 var(--mono);
+  }
+  .market-registry .coin-link { min-height: 30px; }
+  .market-registry .coin-link > span:last-child { min-width: 0; }
+  .market-registry .coin { flex-shrink: 0; }
+  .market-registry .spark { max-width: 100%; }
+}

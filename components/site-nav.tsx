@@ -83,14 +83,19 @@ export function SiteNav() {
         aria-expanded={expanded} aria-controls="cv-main-nav"
         aria-label={currentLabel ? "Menu, current section: " + currentLabel : "Menu"}
         onClick={() => setOpenPath(expanded ? null : pathname)}>
-        <span>{currentLabel ?? "Menu"}</span>
-        <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor"
-          strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          {expanded ? <path d="m5 5 10 10M15 5 5 15"/> : <path d="M3 5h14M3 10h14M3 15h14"/>}
+        <span className="cv-menu-label">{currentLabel ?? "Menu"}</span>
+        <svg className="cv-menu-icon" aria-hidden="true" viewBox="0 0 20 20" width="19" height="19"
+          fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <path className="cv-menu-bar-top" d="M4 5h12"/>
+          <path className="cv-menu-bar-mid" d="M4 10h12"/>
+          <path className="cv-menu-bar-bottom" d="M4 15h12"/>
         </svg>
       </button>
       <nav ref={panel} id="cv-main-nav" className="terminal-nav cv-compact-panel" aria-label="Main navigation">
-        <div className="cv-menu-caption">// TERMINAL NAVIGATION</div>
+        <div className="cv-menu-caption" aria-hidden="true">
+          <span>// TERMINAL NAVIGATION</span>
+          {currentLabel && <strong>{currentLabel}</strong>}
+        </div>
         <ul>
           {destinations.map(({ label, href }) => (
             <li key={href}>
