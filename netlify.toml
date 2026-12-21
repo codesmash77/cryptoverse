@@ -9,3 +9,11 @@
 # detected Next.js but did not install its server adapter.
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# OpenNext serves this public worker directly from Netlify's static asset store.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; connect-src 'self'"
