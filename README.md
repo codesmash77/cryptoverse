@@ -1,5 +1,7 @@
 # CryptoVerse / Market Terminal
 
+**[Open CryptoVerse live](https://cryptoverse-terminal.netlify.app/)**
+
 A Next.js market research app with a cyberpunk interface, market statistics, history-based returns, market analysis and a filtered reading room. The public default uses real USD market statistics, quotes and historical observations from [CoinLore](https://www.coinlore.com/). The dataset is for informational use, not real-time exchange execution. No transaction is placed.
 
 ## Run locally (Node 24)
