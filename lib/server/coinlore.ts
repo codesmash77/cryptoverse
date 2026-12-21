@@ -26,30 +26,38 @@ function query(path:string,ttl=300){
   const work=send(path,ttl).then(value=>{if(cached.size>=160)cached.delete(cached.keys().next().value!);cached.set(path,{until:Date.now()+ttl*1000,value});return value;}).finally(()=>calls.delete(path));calls.set(path,work);return work;
 }
 const assetSlug=(v:string)=>/^[a-z0-9][a-z0-9-]{0,74}$/.test(v)?v:null;
+// CoinLore's published slugs differ from our stable legacy routes for these.
+const canonicalAlias=(id:string,slug:string)=>id==="58"&&slug==="ripple"?"xrp":id==="2710"&&slug==="binance-coin"?"bnb":slug;
+const externalSlug=(slug:string)=>slug==="xrp"?"ripple":slug==="bnb"?"binance-coin":slug;
 const palette=["#ad93ff","#c4fb43","#66d8fb","#ffae59","#ff9cab","#8be5bc"];
 function quote(row:Record<string,unknown>, stamp:number|null):Asset|null{
   const id=assetSlug(txt(row.nameid)), name=txt(row.name),symbol=txt(row.symbol,15),rank=num(row.rank),price=num(row.price_usd);
-  if(!id||!name||!symbol||rank===null||rank<=0||price===null||price<=0)return null;
-  const known=assets.find(a=>a.id===id||a.symbol===symbol);
-  return {id:known?.id??id, name, symbol, price, rank, providerId:txt(row.id,12), timestamp:stamp,glyph:known?.glyph??symbol[0],color:known?.color??palette[rank%palette.length],category:known?.category??"Digital asset",description:known?.description??"",legacy:known?.legacy,cap:num(row.market_cap_usd)??0,volume:num(row.volume_24h_usd)??0,change:num(row.percent_change_24h)??0,seven:num(row.percent_change_7d)??0,circulatingSupply:num(row.circulating_supply),totalSupply:num(row.total_supply),maxSupply:num(row.max_supply)};
+  const providerId=txt(row.id,12);
+  if(!id||!name||!symbol||!/^\d{1,12}$/.test(providerId)||rank===null||!Number.isSafeInteger(rank)||rank<=0||price===null||price<=0)return null;
+  const canonical=canonicalAlias(providerId,id), known=assets.find(a=>a.id===canonical);
+  return {id:canonical, name, symbol, price, rank, providerId, timestamp:stamp,glyph:known?.glyph??symbol[0],color:known?.color??palette[rank%palette.length],category:known?.category??"Digital asset",description:known?.description??"",legacy:known?.legacy,cap:num(row.market_cap_usd)??0,volume:num(row.volume_24h_usd)??0,change:num(row.percent_change_24h)??0,seven:num(row.percent_change_7d)??0,circulatingSupply:num(row.circulating_supply),totalSupply:num(row.total_supply),maxSupply:num(row.max_supply)};
 }
 async function assetList(){
   const body=await query("tickers/?limit=100");
   const stamp=time(rec(body.meta).synced_at);
-  return rows(body.data).map(x=>quote(x,stamp)).filter((x):x is Asset=>Boolean(x));
+  const usedIds=new Set<string>(), usedSlugs=new Set<string>();
+  return rows(body.data).slice(0,100).map(x=>quote(x,stamp)).filter((x):x is Asset=>{
+    if(!x||!x.providerId||usedIds.has(x.providerId)||usedSlugs.has(x.id))return false;
+    usedIds.add(x.providerId);usedSlugs.add(x.id);return true;
+  });
 }
 async function lookup(id:string){
   const legacy=assets.find(a=>a.legacy===id)?.id??id;
   const slug=assetSlug(legacy); if(!slug)return null;
   const catalog=await assetList();
-  return catalog.find(a=>a.id===slug||a.providerId===slug)??null;
+  return catalog.find(a=>a.id===slug||a.providerId===slug||externalSlug(a.id)===slug)??null;
 }
 async function snapshot(){
   const [a,g,e]=await Promise.allSettled([assetList(),query("global/",600),query("exchanges/",1800)]);
   const equities=a.status==="fulfilled"?a.value:[];
   const raw=g.status==="fulfilled"?rec(g.value.data):{};
   const cap=num(raw.total_mcap), volume=num(raw.total_volume), dominance=num(raw.btc_d), cryptocurrencies=num(raw.coins_count);
-  const global=cap!==null&&volume!==null&&dominance!==null&&cryptocurrencies!==null?{cap,volume,dominance,cryptocurrencies,marketPairs:num(raw.active_markets),exchanges:e.status==="fulfilled"?num(rec(e.value.meta).total):null,timestamp:null}:null;
+  const global=cap!==null&&cap>0&&volume!==null&&volume>=0&&dominance!==null&&dominance>=0&&dominance<=100&&cryptocurrencies!==null&&Number.isSafeInteger(cryptocurrencies)&&cryptocurrencies>0?{cap,volume,dominance,cryptocurrencies,marketPairs:num(raw.active_markets),exchanges:e.status==="fulfilled"?num(rec(e.value.meta).total):null,timestamp:null}:null;
   const stamp=equities[0]?.timestamp??null;
   return {assets:equities,global,stamp,mode:equities.length?freshness(stamp):"Unavailable",source};
 }
@@ -88,7 +96,7 @@ export async function coinloreMarket(kind:string,id:string,range:string,start:st
     if(!asset?.providerId||!/^\d{1,12}$/.test(asset.providerId))return {asset:null,detail:null,pairs:[],issue:"Asset unavailable in the CoinLore top-100 listings.",source};
     const reply=await query("coin/markets/?id="+asset.providerId,600).catch(()=>({data:[]} as Record<string,unknown>));
     const pairs=rows(reply.data).slice(0,50).map(x=>({pair:[txt(x.base,12),txt(x.quote,12)].filter(Boolean).join("/"),exchange:txt(x.name),price:num(x.price_usd),volume:num(x.volume_usd),category:"",url:null})).filter(x=>x.pair&&x.exchange);
-    return {asset,detail:{description:asset.description,tags:[],references:[{label:"CoinLore market reference",url:"https://www.coinlore.com/coin/"+encodeURIComponent(asset.id)}],type:"",active:null},pairs,issue:null,source};
+    return {asset,detail:{description:asset.description,tags:[],references:[{label:"CoinLore market reference",url:"https://www.coinlore.com/coin/"+encodeURIComponent(externalSlug(asset.id))}],type:"",active:null},pairs,issue:null,source};
   }
   if(kind==="directory"){
     if(id!=="tags"&&id!=="exchanges")return {rows:[],count:0,issue:"CoinLore does not provide this directory. Switch to Sample mode locally for a labeled illustration.",source};

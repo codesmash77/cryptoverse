@@ -15,11 +15,12 @@ function credentials(url:string):Record<string,string> {
 }
 export async function bounded(url:string,ttl:number,maxBytes:number,target:"json"|"xml"="json"):Promise<string> {
   const report=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(6500),headers:{Accept:target==="json"?"application/json":"application/rss+xml, application/xml, text/xml",...credentials(url)},...(maxBytes>2_000_000?{cache:"no-store" as const}:{next:{revalidate:ttl}})});
-  if(!report.ok)throw new FeedError(report.status);
+  const discard=async(code:number)=>{await report.body?.cancel().catch(()=>{});throw new FeedError(code);};
+  if(!report.ok)return discard(report.status);
   const format=report.headers.get("content-type")?.toLowerCase()??"";
-  if(target==="json"&&!format.includes("json")||target==="xml"&&!format.includes("xml"))throw new FeedError(502);
+  if(target==="json"&&!format.includes("json")||target==="xml"&&!format.includes("xml"))return discard(502);
   const estimate=Number(report.headers.get("content-length")??0);
-  if(estimate>maxBytes||!report.body)throw new FeedError(502);
+  if(estimate>maxBytes||!report.body)return discard(502);
   const reader=report.body.getReader(), decoder=new TextDecoder();
   let count=0,text="";
   try{
