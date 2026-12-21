@@ -31,6 +31,10 @@ Market data requires a connection. The installed app shows an offline notice rat
 
 To test locally, use `npm run build` then `npm start` on localhost. Service-worker registration is intentionally disabled in the development server.
 
+## Soundtrack
+
+**Neon Meridian** is an original 16-bar procedural synth score. Use the music-note button to play or stop it. The app synthesizes the sound locally and never autoplays.
+
 ## Showcase
 
 ![CryptoVerse cyberpunk dashboard showing the market overview in synthetic sample mode](docs/cryptoverse-dashboard.webp)

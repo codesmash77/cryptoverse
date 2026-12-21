@@ -1,121 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createTerminalScore, TERMINAL_SCORE_NAME } from "../lib/terminal-score";
 
 type Theme = "dark" | "light";
 type AudioState = "off" | "starting" | "playing" | "unavailable";
 const THEME_KEY = "cryptoverse-theme";
-
-// Original, procedural eight-bar synth score. No existing melody, samples or downloads.
-const SCORE: ReadonlyArray<{ bass: number; pad: readonly number[]; glass: readonly (number | null)[] }> = [
-  { bass: 36, pad: [48, 55, 62], glass: [72, null, 74, null, null, 67, 70, null] },
-  { bass: 43, pad: [50, 55, 63], glass: [75, null, 72, null, 67, null, null, null] },
-  { bass: 39, pad: [51, 58, 62], glass: [70, null, null, 74, 75, null, 77, null] },
-  { bass: 34, pad: [46, 53, 60], glass: [77, null, 72, null, 70, null, null, null] },
-  { bass: 36, pad: [48, 55, 63], glass: [72, null, 79, null, 75, null, 74, null] },
-  { bass: 41, pad: [48, 53, 60], glass: [72, null, null, 68, 72, null, null, null] },
-  { bass: 39, pad: [51, 55, 62], glass: [74, null, 75, null, null, 79, 77, null] },
-  { bass: 43, pad: [50, 55, 65], glass: [77, null, 74, null, 70, null, null, null] },
-];
-const STEP = 60 / 78 / 2;
-const FLOOR = 0.0001;
-const hz = (note: number) => 440 * Math.pow(2, (note - 69) / 12);
-
-function createSynth(context: AudioContext) {
-  const filter = context.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 2300;
-  filter.Q.value = 0.25;
-
-  const master = context.createGain();
-  master.gain.value = 0.11;
-  filter.connect(master);
-  const delay = context.createDelay(1);
-  delay.delayTime.value = STEP * 0.76;
-  const wet = context.createGain();
-  wet.gain.value = 0.17;
-  filter.connect(delay);
-  delay.connect(wet).connect(master);
-  master.connect(context.destination);
-
-  let next = 0;
-  let step = 0;
-  let timer: number | undefined;
-
-  function voice(
-    midi: number, start: number, volume: number,
-    attack: number, length: number,
-    wave: OscillatorType, glass = false,
-  ) {
-    const frequency = hz(midi);
-    const oscillator = context.createOscillator();
-    oscillator.type = wave;
-    oscillator.frequency.value = frequency;
-
-    const envelope = context.createGain();
-    envelope.gain.setValueAtTime(FLOOR, start);
-    envelope.gain.linearRampToValueAtTime(volume, start + attack);
-    if (!glass && length > 2) {
-      envelope.gain.linearRampToValueAtTime(volume * 0.65, start + length - 0.7);
-    }
-    envelope.gain.exponentialRampToValueAtTime(FLOOR, start + length);
-    oscillator.connect(envelope).connect(filter);
-
-    // A tiny decaying FM overtone gives the keyboard notes a glass-and-metal timbre.
-    const modulator = glass ? context.createOscillator() : null;
-    const depth = glass ? context.createGain() : null;
-    if (modulator && depth) {
-      modulator.frequency.value = frequency * 2.007;
-      depth.gain.setValueAtTime(frequency * 0.8, start);
-      depth.gain.exponentialRampToValueAtTime(FLOOR, start + 0.22);
-      modulator.connect(depth).connect(oscillator.frequency);
-      modulator.start(start);
-      modulator.stop(start + length + 0.02);
-    }
-
-    oscillator.start(start);
-    oscillator.stop(start + length + 0.02);
-    oscillator.onended = () => {
-      oscillator.disconnect();
-      envelope.disconnect();
-      modulator?.disconnect();
-      depth?.disconnect();
-    };
-  }
-
-  function schedule() {
-    // Resume from the current clock rather than playing a burst after a suspended tab.
-    if (next < context.currentTime) next = context.currentTime + 0.035;
-    while (next < context.currentTime + 0.15) {
-      const index = step % 8;
-      const bar = SCORE[Math.floor(step / 8) % SCORE.length];
-      if (index === 0) {
-        for (const note of bar.pad) voice(note, next, 0.027, 0.29, STEP * 8.9, "sine");
-      }
-      if (index === 0 || index === 3 || index === 5) {
-        voice(bar.bass + (index === 3 ? 12 : 0), next, 0.14, 0.018, 0.54, "triangle");
-      }
-      const note = bar.glass[index];
-      if (note !== null) voice(note, next, 0.105, 0.021, 1.05, "sine", true);
-      next += STEP;
-      step += 1;
-    }
-  }
-
-  return {
-    start() {
-      next = context.currentTime + 0.038;
-      schedule();
-      timer = window.setInterval(schedule, 60);
-    },
-    stop() {
-      if (timer !== undefined) window.clearInterval(timer);
-      master.gain.value = 0;
-      master.disconnect();
-      void context.close().catch(() => {});
-    },
-  };
-}
 
 function Icon({ kind }: { kind: "sun" | "moon" | "play" | "pause" }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"
@@ -127,7 +17,7 @@ function Icon({ kind }: { kind: "sun" | "moon" | "play" | "pause" }) {
   </svg>;
 }
 
-type Synth = ReturnType<typeof createSynth>;
+type Synth = ReturnType<typeof createTerminalScore>;
 
 function applyTheme(next: Theme) {
   const root = document.documentElement;
@@ -153,16 +43,21 @@ export function Preferences() {
   }, []);
 
   useEffect(() => {
-    const stopWhenHidden = () => {
-      if (document.visibilityState !== "hidden" || !active.current) return;
-      active.current.stop();
+    const stopPlayback = () => {
+      if (!active.current) return;
+      active.current.stop(true);
       active.current = null;
       setAudio("off");
     };
+    const stopWhenHidden = () => {
+      if (document.visibilityState === "hidden") stopPlayback();
+    };
     document.addEventListener("visibilitychange", stopWhenHidden);
+    window.addEventListener("pagehide", stopPlayback);
     return () => {
       document.removeEventListener("visibilitychange", stopWhenHidden);
-      active.current?.stop();
+      window.removeEventListener("pagehide", stopPlayback);
+      active.current?.stop(true);
       active.current = null;
     };
   }, []);
@@ -186,7 +81,7 @@ export function Preferences() {
     try {
       if (!window.AudioContext) throw new Error("Web Audio unavailable");
       context = new AudioContext();
-      synth = createSynth(context);
+      synth = createTerminalScore(context);
       active.current = synth;
       setAudio("starting");
       await context.resume();
@@ -210,7 +105,7 @@ export function Preferences() {
       <span><Icon kind={theme === "dark" ? "sun" : "moon"}/></span>
     </button>
     <button type="button" className="cv-preference" aria-label={audioOn ? "Pause terminal soundtrack" : "Play terminal soundtrack"}
-      title={audioOn ? "Pause original synth instrumental" : "Play original synth instrumental"} aria-pressed={audioOn}
+      title={(audioOn ? "Pause " : "Play ") + TERMINAL_SCORE_NAME + " — original terminal score"} aria-pressed={audioOn}
       onClick={() => void toggleAudio()}>
       <span><Icon kind={audioOn ? "pause" : "play"}/></span>
     </button>
