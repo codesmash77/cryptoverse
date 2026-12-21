@@ -1,15 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { SiteNav } from "../components/site-nav";
+import { Pwa } from "../components/pwa";
 import { SiteFooter } from "../components/site-footer";
 import "./style.css";
 import "./preferences.css";
 import "./footer.css";
+import "./pwa.css";
 
 export const metadata: Metadata = {
   title: "CryptoVerse",
   description: "A market terminal for exploring digital-asset market data. No account or API key needed.",
-  icons: "/mark.svg",
+  icons: { icon: "/mark.svg", apple: "/icons/cryptoverse-180.png" },
+  appleWebApp: { capable: true, title: "CryptoVerse", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { themeColor: "#101017", colorScheme: "dark light" };
 
@@ -22,6 +25,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="shell">
       <header className="nav"><SiteNav/></header>
       <main id="main-content" tabIndex={-1}>{children}</main>
+      <Pwa/>
       <SiteFooter/>
     </div>
   </body></html>;

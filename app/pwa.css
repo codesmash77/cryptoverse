@@ -1,0 +1,10 @@
+.cv-pwa { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem; margin-block: 1rem .25rem; }
+.cv-pwa p { margin: 0; color: var(--muted); font-size: .82rem; }
+.cv-pwa-button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: .4rem .8rem; font: inherit; font-size: .8rem; cursor: pointer; }
+.cv-pwa-button:hover { border-color: var(--lime); color: var(--lime); }
+.cv-pwa-button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.cv-pwa-button:disabled { cursor: wait; opacity: .75; }
+.cv-offline-notice { display: grid; justify-items: start; gap: .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: clamp(1.25rem, 4vw, 2.5rem); margin-block: 1rem; }
+.cv-offline-notice strong { color: var(--lime); font-size: 1.3rem; }
+.shell:has(> .cv-offline-notice) > #main-content { display: none; }
+@media (display-mode: standalone) { .cv-pwa { display: none; } }

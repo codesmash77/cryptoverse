@@ -23,7 +23,13 @@ See [.env.example](.env.example) for optional server-only authenticated provider
 
 [Feature parity and Netlify release checklist](docs/feature-parity.md). Review the release checklist before enabling any alternate external providers. The Netlify configuration uses its native Next.js adapter rather than a static export.
 
-For same-origin migration, the retirement worker at /service-worker.js unregisters the old Create React App service worker and cleans only its scope-specific Workbox precache. The new app registers no service worker.
+## Install and offline use
+
+On the HTTPS site, select **Install CryptoVerse** near the footer or use your browser’s install option. On iPhone or iPad, use Safari’s **Share → Add to Home Screen**. Installation is optional and never prompted automatically by CryptoVerse.
+
+Market data requires a connection. The installed app shows an offline notice rather than cached quotes. The service worker stores only `/offline.html`; it does not cache API calls, account/authentication pages, Next.js data requests or third-party responses. The dedicated legacy `/service-worker.js` remains available for retiring old Create React App installs.
+
+To test locally, use `npm run build` then `npm start` on localhost. Service-worker registration is intentionally disabled in the development server.
 
 ## Showcase
 
