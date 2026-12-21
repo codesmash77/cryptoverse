@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 import { SiteNav } from "../components/site-nav";
 import { Pwa } from "../components/pwa";
 import { SiteFooter } from "../components/site-footer";
+import { FirstUseGuide } from "../components/first-use-guide";
 import "./style.css";
 import "./preferences.css";
 import "./footer.css";
 import "./pwa.css";
+import "./first-use-guide.css";
 
 export const metadata: Metadata = {
   title: "CryptoVerse",
@@ -24,7 +26,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <a className="skip" href="#main-content">Skip to content</a>
     <div className="shell">
       <header className="nav"><SiteNav/></header>
-      <main id="main-content" tabIndex={-1}>{children}</main>
+      <main id="main-content" tabIndex={-1}><FirstUseGuide/>{children}</main>
       <Pwa/>
       <SiteFooter/>
     </div>
