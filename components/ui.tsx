@@ -1,0 +1,12 @@
+import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+import { moneyCompact, percent, type Asset } from "../lib/market";
+
+export function Chip({children}: {children: ReactNode}) { return <span className="chip">{children}</span>; }
+export function Status() { return null; }
+export function Coin({asset}: {asset: Asset}) {return <span className="coin" style={{"--coin": asset.color} as CSSProperties} aria-hidden="true">{asset.glyph}</span>;}
+export function Change({value}: {value: number}) {return <span className={"change "+(value >= 0 ? "up":"down")}>{value > 0 ? "↗ " : value < 0 ? "↘ " : ""}{percent(value)}</span>;}
+export function Heading({label,title,detail}: {label:string;title:string;detail:string}) {return <><Status/><div className="subheading"><span className="eyebrow">// {label}</span><h1>{title}<strong>.</strong></h1><p>{detail}</p></div></>;}
+export function Stats({items}: {items: {label:string; value:string; foot:ReactNode}[]}) {return <section className="metrics" aria-label="Snapshot metrics">{items.map((s,i)=><div className="metric" key={s.label}><div className="metric-top"><span>{s.label}</span><span>0{i+1}</span></div><strong>{s.value}</strong><div>{s.foot}</div></div>)}</section>;}
+export function CoinLink({asset}: {asset: Asset}) {return <Link href={"/crypto/"+asset.id} className="coin-link" prefetch={false}><Coin asset={asset}/><span><strong>{asset.name}</strong><small>{asset.symbol}</small></span></Link>;}
+export function Tape({assets}: {assets: readonly Asset[]}) {return <div className="tape"><span className="tape-name"><i/> MARKET TAPE</span><div>{assets.slice(0,5).map(a=><Link key={a.id} href={"/crypto/"+a.id} prefetch={false}><strong>{a.symbol}</strong> <span>{moneyCompact(a.price)}</span> <Change value={a.change}/></Link>)}</div></div>;}
