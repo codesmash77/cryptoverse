@@ -1,0 +1,45 @@
+name: Isolated automatic refresh proof
+on:
+  push:
+    branches: [auto-update-20261222]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      CRYPTO_DATA_MODE: sample
+      CV_CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test && npm run typecheck
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - shell: bash
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 8851 > /tmp/cv-a.log 2>&1 &
+          pida=$!
+          trap 'kill "$pida" "${pidb:-$pida}" 2>/dev/null || true; tail -40 /tmp/cv-a.log /tmp/cv-b.log' EXIT
+          for tries in {1..60}; do curl -fsS http://127.0.0.1:8851/ >/dev/null && break; sleep 1; done
+          mkdir -p /tmp/cv-next-b
+          cp -a app components lib public scripts tests next.config.ts package.json package-lock.json tsconfig.json netlify.toml proxy.ts generated-csp.json /tmp/cv-next-b/
+          cd /tmp/cv-next-b
+          npm ci --ignore-scripts
+          printf '\n/* synthetic rollout fixture B */\n' >> app/style.css
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 8852 > /tmp/cv-b.log 2>&1 &
+          pidb=$!
+          for tries in {1..60}; do curl -fsS http://127.0.0.1:8852/ >/dev/null && break; sleep 1; done
+          cd "$GITHUB_WORKSPACE"
+          CV_URL=http://127.0.0.1:8851 node tests/auto-update-browser.cjs
+          CV_URL=http://127.0.0.1:8851 node tests/quick-nav-browser.cjs
+          CV_URL=http://127.0.0.1:8851 node tests/hybrid-csp-http.mjs
+          CV_URL=http://127.0.0.1:8851 node tests/hybrid-csp-browser.cjs

@@ -1,4 +1,5 @@
 "use client";
+import {useTabChoice} from "./tab-choice";
 import styles from "./market-polish.module.css";
 import { useMemo,useState,type ReactNode } from "react";
 import Link from "next/link";
@@ -27,7 +28,7 @@ const fmtInt=(n:number|null|undefined)=>n==null?"Unavailable":Intl.NumberFormat(
 export function LiveFeed({view,hero}:{view:"dashboard"|"directory"|"tracker";hero?:ReactNode}){
   const {data,loading,error,retry}=useMarketSnapshot<Snapshot>();
   const now=useMarketClock();
-  const [demo,setDemo]=useState(false);
+  const [demo,setDemo]=useTabChoice("cv-sample-view-v1:"+view);
   const provider=Boolean(!demo&&data&&!data.sample&&data.assets.length);
   const active=demo?sampleAssets:provider?data!.assets:[];
   const global=provider?data!.global:null, statsReady=Boolean(global);
@@ -44,8 +45,8 @@ export function LiveFeed({view,hero}:{view:"dashboard"|"directory"|"tracker";her
   return <>
     <DataStatus label={label}>{demo?"Synthetic prices and charts · Not market quotes":provider?data!.source+" · "+updated(data!.stamp)+(error?" · Last verified snapshot; refresh unavailable.":" · Provider snapshot; not an execution price."):loading?"Requesting provider quotes.":"Provider prices aren’t available. Sample prices are not shown unless you choose them."}</DataStatus>
     <div className={styles.feedActions}>
-      <button type="button" onClick={()=>setDemo(!demo)}>{demo?"Back to provider":"View sample market"}</button>
-      {!demo&&!loading&&<button type="button" onClick={retry}>Refresh quotes</button>}
+      <button type="button" data-cv-auto-safe="true" onClick={()=>setDemo(!demo)}>{demo?"Back to provider":"View sample market"}</button>
+      {!demo&&!loading&&<button type="button" data-cv-auto-safe="true" onClick={retry}>Refresh quotes</button>}
     </div>
     {view==="dashboard"&&active.length===0&&hero}
     {!emphasis?null:<>
@@ -70,10 +71,10 @@ export function LiveFeed({view,hero}:{view:"dashboard"|"directory"|"tracker";her
 export function AssetProfile({id,sample}:{id:string;sample?:Asset}){
   const result=useMarketRequest<Detail>("detail",{asset:id});
   const now=useMarketClock();
-  const [demo,setDemo]=useState(false);
+  const [demo,setDemo]=useTabChoice("cv-sample-asset-v1:"+id);
   const data=result.data, actual=data?.sample?null:data?.asset, asset=demo?sample:actual, quoted=Boolean(actual&&!demo);
-  if(!asset)return <><DataStatus label={result.loading?"Connecting":"Unavailable"}>{result.loading?"Requesting coin data.":"No verified quote is available for this asset."}</DataStatus><div className="subheading"><Link className="text-link" href="/cryptocurrencies">← Asset registry</Link><h1>{sample?.name??(result.loading?"Loading asset":"Asset not available")}<strong>.</strong></h1><p>{data?.issue??sample?.description??"Check the asset identifier or return to the registry."}</p>{sample&&<div className={styles.feedActions}><button type="button" onClick={()=>setDemo(true)}>View sample asset</button></div>}</div></>;
-  return <><DataStatus label={quoted?observedFeedMode(actual?.timestamp,now??Date.now()):"Sample market"}>{quoted?(data?.source??"Market provider")+" · "+updated(actual?.timestamp??null):"Synthetic asset values · Not market quotes"}</DataStatus>{sample&&<div className={styles.feedActions}><button type="button" onClick={()=>setDemo(!demo)}>{demo?"Back to provider":"View sample asset"}</button></div>}<div className="subheading asset-heading"><Link className="text-link" href="/cryptocurrencies">← Asset registry</Link><div><Coin asset={asset}/><h1>{asset.name}<strong>.</strong></h1><span className="chip">{asset.symbol}</span></div><p>{(quoted&&data?.detail?.description)||asset.description}</p>{quoted&&data?.detail?.tags?.length?<div className="detail-tags">{data.detail.tags.map(t=><span className="chip" key={t}>{t}</span>)}</div>:null}</div>
+  if(!asset)return <><DataStatus label={result.loading?"Connecting":"Unavailable"}>{result.loading?"Requesting coin data.":"No verified quote is available for this asset."}</DataStatus><div className="subheading"><Link className="text-link" href="/cryptocurrencies">← Asset registry</Link><h1>{sample?.name??(result.loading?"Loading asset":"Asset not available")}<strong>.</strong></h1><p>{data?.issue??sample?.description??"Check the asset identifier or return to the registry."}</p>{sample&&<div className={styles.feedActions}><button type="button" data-cv-auto-safe="true" onClick={()=>setDemo(true)}>View sample asset</button></div>}</div></>;
+  return <><DataStatus label={quoted?observedFeedMode(actual?.timestamp,now??Date.now()):"Sample market"}>{quoted?(data?.source??"Market provider")+" · "+updated(actual?.timestamp??null):"Synthetic asset values · Not market quotes"}</DataStatus>{sample&&<div className={styles.feedActions}><button type="button" data-cv-auto-safe="true" onClick={()=>setDemo(!demo)}>{demo?"Back to provider":"View sample asset"}</button></div>}<div className="subheading asset-heading"><Link className="text-link" href="/cryptocurrencies">← Asset registry</Link><div><Coin asset={asset}/><h1>{asset.name}<strong>.</strong></h1><span className="chip">{asset.symbol}</span></div><p>{(quoted&&data?.detail?.description)||asset.description}</p>{quoted&&data?.detail?.tags?.length?<div className="detail-tags">{data.detail.tags.map(t=><span className="chip" key={t}>{t}</span>)}</div>:null}</div>
     <Stats items={[{label:"Price (USD)",value:usd(asset.price),foot:<Change value={asset.change}/>},{label:"Market cap",value:fallbackUsd(asset.cap),foot:quoted?"Provider quote":"Sample"},{label:"24h volume",value:fallbackUsd(asset.volume),foot:quoted?"Provider quote":"Sample"},{label:"Rank",value:fmtInt(asset.rank),foot:quoted?"Provider market cap rank":"Synthetic asset rank"},{label:"All-time high",value:asset.ath?usd(asset.ath):"Unavailable",foot:quoted?"Reported provider high":"Synthetic high"},{label:"Circulating supply",value:fmtInt(asset.circulatingSupply),foot:quoted?"Reported units":"Synthetic units"},{label:"Total supply",value:fmtInt(asset.totalSupply),foot:quoted?"Reported units":"Synthetic units"},{label:"Maximum supply",value:fmtInt(asset.maxSupply),foot:"Provider-supplied limit"}]}/>
     <Chart key={asset.id+(quoted?"live":"sample")} asset={asset} live={quoted}/>
     {quoted&&data?.detail?.references.length?<section className="panel form-panel"><h2>Asset resources</h2><ul className="reference-list">{data.detail.references.map(r=><li key={r.url}><a href={r.url}>{r.label} ↗</a></li>)}</ul></section>:null}

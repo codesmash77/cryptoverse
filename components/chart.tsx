@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { type Asset, type Point, type Range, ranges, series, usd } from "../lib/market";
 import { Change, Coin } from "./ui";
 import {useMarketRequest} from "./use-market";
@@ -54,7 +54,7 @@ export function Plot({lines, range, indexed=false, historical=false}: {lines:Lin
     if(!g||g.id!==e.pointerId||g.mode==="vertical")return;
     if(g.mode==="horizontal"||Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)selectPoint(e);
   }
-  return <div className="plot">
+  return <div className="plot" data-chart-inspecting={selected!==null}>
     <svg className="cv-chart-touch" viewBox="0 0 733 235" role="img" tabIndex={0} aria-label={(historical?"Historical ":"Simulated ")+range+" "+(indexed?"rebased comparison":"price chart")+". Tap or swipe horizontally to read values, or use arrow keys."} onKeyDown={onKey}
       onPointerDown={startTouch} onPointerMove={movePointer} onPointerUp={finishTouch} onPointerCancel={()=>{touch.current=null;}}
       onPointerLeave={e=>{if(e.pointerType!=="touch")setSelected(null);}} >
@@ -70,11 +70,15 @@ export function Plot({lines, range, indexed=false, historical=false}: {lines:Lin
   </div>;
 }
 export function Chart({asset,live=false}: {asset:Asset;live?:boolean}) {
-  const [range,setRange]=useState<Range>("7D");
-  const feed=useMarketRequest<{points:Point[];issue:string|null;source?:string;sample?:boolean}>("history",{asset:asset.id,range},live);
+  const key="cv-chart-range-v1:"+asset.id+":"+(live?"live":"sample");
+  const [selection,setSelection]=useState<{key:string;range:Range;ready:boolean}>({key,range:"7D",ready:false});
+  const range=selection.key===key?selection.range:"7D",ready=selection.key===key&&selection.ready;
+  useEffect(()=>{let range:Range="7D";try{const saved=sessionStorage.getItem(key);if(ranges.includes(saved as Range))range=saved as Range;}catch{}setSelection({key,range,ready:true});},[key]);
+  function chooseRange(range:Range){try{sessionStorage.setItem(key,range);}catch{document.dispatchEvent(new Event("cv-update-protect-change"));}setSelection({key,range,ready:true});}
+  const feed=useMarketRequest<{points:Point[];issue:string|null;source?:string;sample?:boolean}>("history",{asset:asset.id,range},live&&ready);
   return <section className="panel chart-panel" aria-label={asset.name+" price history"}>
-    <div className="panel-top"><div className="chart-title"><Coin asset={asset}/><div><h2>{asset.name} / USD</h2><span>MARKET SIGNAL · {asset.symbol}</span></div></div><div className="segments" aria-label="Chart time range" role="group">{ranges.map(r=><button type="button" key={r} aria-pressed={range===r} onClick={()=>setRange(r)}>{r}</button>)}</div></div>
+    <div className="panel-top"><div className="chart-title"><Coin asset={asset}/><div><h2>{asset.name} / USD</h2><span>MARKET SIGNAL · {asset.symbol}</span></div></div><div className="segments" aria-label="Chart time range" role="group">{ranges.map(r=><button type="button" key={r} aria-pressed={range===r} data-cv-auto-safe="true" onClick={()=>chooseRange(r)}>{r}</button>)}</div></div>
     <div className="chart-price"><strong>{usd(asset.price)}</strong><Change value={asset.change}/><small>24H</small></div>
-    {live?!feed.data?.sample&&(feed.data?.points?.length??0)>1?<><div className="chart-source">{feed.data?.source} · Last observation {new Date(feed.data!.points.at(-1)!.timestamp).toISOString().replace("T"," ").slice(0,16)} UTC</div><Plot key={range} lines={[{label:asset.symbol,values:feed.data!.points}]} range={range} historical/></>:<p role="status" className="empty">{feed.loading?"Loading provider history…":feed.data?.issue??"No provider observations are available in this range."}</p>:<Plot key={range} lines={[{label:asset.symbol,values:series(asset,range)}]} range={range}/>}
+    {live?!feed.data?.sample&&(feed.data?.points?.length??0)>1?<><div className="chart-source">{feed.data?.source} · Last observation {new Date(feed.data!.points.at(-1)!.timestamp).toISOString().replace("T"," ").slice(0,16)} UTC</div><Plot key={range} lines={[{label:asset.symbol,values:feed.data!.points}]} range={range} historical/></>:<p role="status" className="empty">{(!ready||feed.loading)?"Loading provider history…":feed.data?.issue??"No provider observations are available in this range."}</p>:<Plot key={range} lines={[{label:asset.symbol,values:series(asset,range)}]} range={range}/>}
   </section>;
 }
