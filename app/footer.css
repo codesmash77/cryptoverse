@@ -92,7 +92,7 @@
   gap: clamp(7px, 1.1vw, 14px);
   min-height: 44px;
   color: var(--ink);
-  font: 900 clamp(1.72rem, 4.4vw, 3.65rem)/1 Arial, Helvetica, sans-serif;
+  font: 900 clamp(1.72rem, 4.4vw, 3.65rem)/1 var(--display-font);
   letter-spacing: -.07em;
   max-width: 100%;
 }
@@ -164,7 +164,7 @@
 }
 .cv-policy-head h2 {
   margin: 5px 0 0;
-  font: 800 clamp(1.29rem, 4vw, 2rem)/1.18 Arial, Helvetica, sans-serif;
+  font: 800 clamp(1.29rem, 4vw, 2rem)/1.18 var(--display-font);
   letter-spacing: -.04em;
 }
 .cv-policy-head button {
@@ -177,7 +177,7 @@
   font: 700 .76rem/1 var(--mono);
 }
 .cv-policy-head button:hover { color: var(--lime); border-color: var(--lime); }
-.cv-policy-copy { padding: clamp(14px, 3.5vw, 25px); font: .96rem/1.6 Arial, Helvetica, sans-serif; }
+.cv-policy-copy { padding: clamp(14px, 3.5vw, 25px); font: .96rem/1.6 var(--body-font); }
 .cv-policy-copy section + section { margin-top: 15px; }
 .cv-policy-copy h3 { margin: 0 0 3px; font: 700 .82rem/1.45 var(--mono); color: var(--violet); }
 .cv-policy-copy p { margin: 0; }

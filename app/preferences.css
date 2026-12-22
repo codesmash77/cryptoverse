@@ -87,3 +87,11 @@
 }
 .cv-preference:focus-visible { outline-offset: -2px; }
 .cv-preference svg { width: 16px; height: 16px; }
+
+
+/* Daylight terminal: warm instrument paper, olive signals, steel-violet secondary. */
+:root[data-cv-theme="light"]{--bg:#e9ede6;--panel:#f7f8f1;--panel2:#e0e7dc;--line:#b9c7b7;--ink:#1e302a;--muted:#44584e;--lime:#385b14;--violet:#67517e;--rose:#9f2844;--accent-glow:#bdb3d44d;--grid-line:#597a6420}
+:root[data-cv-theme="light"] body{background:radial-gradient(ellipse at 78% 0%,var(--accent-glow),transparent 42%),radial-gradient(ellipse at 0% 38%,#c7dbc67a,transparent 46%),repeating-linear-gradient(90deg,transparent 0 47px,var(--grid-line) 48px),var(--bg)}
+:root[data-cv-theme="light"] :is(.secondary,.segments,.table-top form,.form-panel input,.form-panel select,.compare-controls select,.directory input,.directories input,.news-filter input,.news-filter select,.pagination button,select option){background:var(--panel);color:var(--ink);border-color:var(--line)}
+:root[data-cv-theme="light"] :is(.terminal-nav-link[aria-current],.terminal-nav-link:hover,.records tbody tr:hover){background:var(--panel2);border-color:var(--line)}
+@media(max-width:610px){:root[data-cv-theme="light"] .terminal-nav-link{background:var(--panel)}}
