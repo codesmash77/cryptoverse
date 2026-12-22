@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CV_PREVIEW: "https://deploy-preview-2--cryptoverse-terminal.netlify.app"
-      CV_EXPECTED: "9060ce3ce042821f"
+      CV_PREVIEW: "https://6b2a7b65e4fcf27d92f898b7--cryptoverse-terminal.netlify.app"
+      CV_EXPECTED: "82bb15a8e56ef0ba"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
