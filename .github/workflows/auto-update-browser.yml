@@ -27,7 +27,7 @@ jobs:
         run: |
           npm run start -- --hostname 127.0.0.1 --port 8851 > /tmp/cv-a.log 2>&1 &
           pida=$!
-          trap 'kill "$pida" "${pidb:-$pida}" 2>/dev/null || true; tail -40 /tmp/cv-a.log /tmp/cv-b.log' EXIT
+          trap 'kill "$pida" "${pidb:-$pida}" 2>/dev/null || true; tail -n 40 /tmp/cv-a.log /tmp/cv-b.log || true' EXIT
           for tries in {1..60}; do curl -fsS http://127.0.0.1:8851/ >/dev/null && break; sleep 1; done
           mkdir -p /tmp/cv-next-b
           cp -a app components lib public scripts tests next.config.ts package.json package-lock.json tsconfig.json netlify.toml proxy.ts generated-csp.json /tmp/cv-next-b/
