@@ -60,3 +60,5 @@ The isolated synthetic Chromium gate passed in CI before opening this held deplo
 ### Quick navigation
 
 After scrolling, a compact Back control returns coin detail to the asset registry, and other sections to the dashboard. Top returns to the page's start. Both respect mobile safe areas, keyboard focus, reduced-motion scroll preference, and stay hidden while the compact menu, an editing input, policy dialog, or direct chart gesture is active.
+
+Deploy-preview validation checks the immutable hosted worker revision before testing. A ready deploy's metadata alone is not sufficient if the checkout has not caught up with the Git ref.
