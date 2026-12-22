@@ -44,3 +44,5 @@ To test locally, use `npm run build` then `npm start` on localhost. Service-work
 [Mobile dashboard (light theme)](docs/cryptoverse-mobile.webp) · [Footer and site policies](docs/cryptoverse-footer.webp) · [Crypto Analyzer](docs/cryptoverse-analyzer.webp) · [Asset detail](docs/cryptoverse-asset.png)
 
 Screenshots use labeled synthetic sample data; the public app defaults to CoinLore.
+
+On a phone or tablet, tap or swipe horizontally on a price/comparison chart to inspect observations. Vertical drags still scroll the page and pinch zoom remains available. Trading-pair and directory tables use native horizontal scrolling, with keyboard focus support.

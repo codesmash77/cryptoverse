@@ -71,3 +71,8 @@ footer{display:flex;gap:12px;justify-content:space-between;align-items:center;bo
   .terminal-nav-link,.terminal-nav-link::after,.nav-account,.button,.segments button,.pagination button{transition:none}
   .utility-grid,.dispatch-grid{animation:none}
 }
+
+/* Horizontal chart inspection is scoped to the chart. Native page scrolling
+   and pinch zoom remain available; tables use the browser's own scroll. */
+.cv-chart-touch{touch-action:pan-y pinch-zoom}.chart-touch-hint{display:none;color:var(--muted);font-size:.73rem;margin:.3rem 0 .5rem}.table-wrap[tabindex]:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+@media(pointer:coarse){.chart-touch-hint{display:block}.table-wrap:not(.market-registry .table-wrap){overscroll-behavior-inline:contain}.table-top :is(input,select),.directory input,.directories input,.news-filter :is(input,select),.market-registry .coin-link{min-height:44px}.table-top :is(input,select){height:44px}}

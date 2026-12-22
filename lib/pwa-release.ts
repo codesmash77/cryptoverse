@@ -1,2 +1,2 @@
 // Generated deterministically by scripts/generate-pwa.mjs before production build.
-export const PWA_BUILD = "1cc39ae3fe5a0249";
+export const PWA_BUILD = "8e1ec5233435d350";
