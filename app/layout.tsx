@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { SiteNav } from "../components/site-nav";
 import { Pwa } from "../components/pwa";
 import { SiteFooter } from "../components/site-footer";
@@ -25,8 +26,9 @@ export const viewport: Viewport = { themeColor: "#0c101a", colorScheme: "dark li
 const hostedHeadWhitespace = "for(var n of document.head.childNodes){if(n.nodeType===8&&n.nodeValue?.startsWith(' This site is hosted on Netlify.')&&n.nodeValue.includes('Netlify hosting facts for this site:')){var a=n.previousSibling,b=n.nextSibling;for(var w of [a,b]){if(w?.nodeType===3&&!w.nodeValue.trim())w.remove()}}}";
 const themeBoot = "try{" + hostedHeadWhitespace + "}catch{};try{var t=localStorage.getItem('cryptoverse-theme')==='light'?'light':'dark';document.documentElement.dataset.cvTheme=t;document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#e9ede6':'#0c101a')}catch{}";
 
-export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBoot }}/></head><body>
+export default async function Layout({ children }: { children: ReactNode }) {
+  const nonce=(await headers()).get("x-cv-nonce")??undefined;
+  return <html lang="en" suppressHydrationWarning><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBoot }}/></head><body>
     <a className="skip" href="#main-content">Skip to content</a>
     <div className="shell">
       <header className="nav"><SiteNav/></header>

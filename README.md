@@ -48,3 +48,11 @@ Screenshots use labeled synthetic sample data; the public app defaults to CoinLo
 On a phone or tablet, tap or swipe horizontally on a price/comparison chart to inspect observations. Vertical drags still scroll the page and pinch zoom remains available. Trading-pair and directory tables use native horizontal scrolling, with keyboard focus support.
 
 Self-hosted OFL Oxanium, Barlow, and JetBrains Mono define the market terminal typography. No third-party font requests; the self-contained offline fallback embeds its local typefaces. Light mode uses cool olive instrument paper rather than white/lavender.
+
+### Security candidate: nonce-scoped documents
+
+This candidate generates a fresh cryptographic CSP nonce for each server-rendered document. Next receives the policy before rendering and marks the framework scripts; the pre-paint theme bootstrap receives the same nonce. Production does not allow unsigned inline scripts, eval, or inline style attributes. Coin colors come from a finite validated CSS palette rather than HTML styles. The offline-only notice remains self-contained via the exact SHA-256 of its static stylesheet. The public API and worker policies are separate; provider caching is unchanged. Authentication configuration, secrets, rate limits, and account data are unchanged. The optional legacy authentication handler retains its existing policy until separately configured and verified.
+
+This is a candidate, not a production approval: per-document nonces require server rendering, so deploy-preview cache headers, latency, CSP and browser hydration must be checked before promotion. `tests/strict-csp-browser.cjs` exercises direct documents and nonces, theme persistence, audio, valid/invalid market API, rejected unsigned scripts, and the offline notice. Use `CRYPTO_DATA_MODE=sample` for deterministic local testing. No provider credentials are needed. The generated version includes `proxy.ts`.
+
+Preview safety: branch and deploy-preview contexts use sample data and leave APP_ORIGIN empty; do not promote this branch automatically. Validate the hosted CSP and cache policy on the preview URL first.
