@@ -66,7 +66,7 @@ export function Preferences() {
     const next = theme === "dark" ? "light" : "dark";
     applyTheme(next);
     setTheme(next);
-    try { window.localStorage.setItem(THEME_KEY, next); } catch { /* the in-page choice still works */ }
+    try { window.localStorage.setItem(THEME_KEY, next); } catch { document.dispatchEvent(new Event("cv-update-protect-change")); }
   }
 
   async function toggleAudio() {
