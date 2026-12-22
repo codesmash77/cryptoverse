@@ -18,7 +18,7 @@ const config: NextConfig = {
     }, ...(generated.ready && process.env.NODE_ENV==='production' ? [
       // Apply the exact trusted static 404 hash policy to other document
       // routes, excluding request-time routes and non-document assets.
-      {source:"/((?!account(?:/|$)|crypto(?:/|$)|api(?:/|$)|_next(?:/|$)|fonts(?:/|$)|icons(?:/|$)|offline.html|sw.js|service-worker.js|mark.svg|manifest.webmanifest|robots.txt|favicon.ico).*)",headers:[{key:"Content-Security-Policy",value:generated.notFoundPolicy}]},
+      {source:"/((?!account/?$|crypto/[^/]+/?$|api/market/?$|api/auth(?:/|$)|_next(?:/|$)|fonts(?:/|$)|icons(?:/|$)|offline.html|sw.js|service-worker.js|mark.svg|manifest.webmanifest|robots.txt|favicon.ico).*)",headers:[{key:"Content-Security-Policy",value:generated.notFoundPolicy}]},
       ...Object.entries(generated.policies as Record<string,string>).map(([source,value])=>({source,headers:[{key:"Content-Security-Policy",value}]})),
     ] : []), {
       source: "/offline.html",

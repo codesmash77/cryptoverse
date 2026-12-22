@@ -29,4 +29,4 @@ export function proxy(request: NextRequest) {
 }
 // Only routes with genuinely request-time content use the nonce proxy. Static
 // document policies are exact build-time hashes in Next configuration.
-export const config={matcher:['/account/:path*','/crypto/:path*']};
+export const config={matcher:['/account','/crypto/:coinId']};

@@ -3,11 +3,12 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect,useState,useRef} from "react";
 import "../app/quick-nav.css";
+import {quickParentPath} from "../lib/market-route";
 
 export function QuickNav(){
   const path=usePathname(), [visiblePath,setVisiblePath]=useState<string|null>(null), [busy,setBusy]=useState(false);
   const chartPointer=useRef<number|null>(null);
-  const back=path.startsWith("/crypto/")?"/cryptocurrencies":path==="/"?null:"/";
+  const back=quickParentPath(path);
   useEffect(()=>{
     let frame=0;
     const update=()=>{

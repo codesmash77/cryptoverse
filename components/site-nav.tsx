@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Preferences } from "./preferences";
+import { isCoinDetailPath } from "../lib/market-route";
 import "../app/navigation.css";
 
 const destinations = [
@@ -35,7 +36,7 @@ export function SiteNav() {
   const panel = useRef<HTMLElement>(null);
   const expanded = openPath !== null && openPath === pathname;
   const active = destinations.find(({ href }) => pathname === href
-    || (href === "/cryptocurrencies" && pathname.startsWith("/crypto/")));
+    || (href === "/cryptocurrencies" && isCoinDetailPath(pathname)));
   const currentLabel = active?.label ?? (pathname === "/account" ? "Account" : undefined);
 
   useEffect(() => {
