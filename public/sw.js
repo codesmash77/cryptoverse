@@ -1,6 +1,7 @@
 // Deliberately cache one public, self-contained HTML document and nothing else.
 const CACHE_PREFIX = "cryptoverse-offline-";
-const CACHE = CACHE_PREFIX + "v1";
+const VERSION = "c97775014ec32d1a";
+const CACHE = CACHE_PREFIX + VERSION;
 const FALLBACK = "/offline.html";
 const publicRoutes = new Set(["/", "/cryptocurrencies", "/pricetracker", "/cryptoanalyzer", "/returnscalc", "/news"]);
 
@@ -8,8 +9,14 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const safeRequest = new Request(FALLBACK, { cache: "reload", credentials: "omit", redirect: "error" });
     await (await caches.open(CACHE)).add(safeRequest);
-    await self.skipWaiting();
+    // Do not force activation at install. Other windows may still be open.
   })());
+});
+
+// Report exact build only. Never force activation: another window can open
+// between a client count and skipWaiting, so the browser owns activation.
+self.addEventListener("message", event => {
+  if(event.data?.type === "CV_UPDATE_VERSION")event.ports[0]?.postMessage({version:VERSION});
 });
 
 self.addEventListener("activate", (event) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { UpdateControls } from "./update-controls";
 
 interface InstallPrompt extends Event {
   prompt(): Promise<void>;
@@ -15,6 +16,7 @@ export function Pwa() {
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
   const [ios, setIos] = useState(false);
+  const [registration,setRegistration] = useState<ServiceWorkerRegistration|null>(null);
 
   useEffect(() => {
     const display = window.matchMedia("(display-mode: standalone)");
@@ -41,7 +43,7 @@ export function Pwa() {
     window.addEventListener("online", syncOnline);
     window.addEventListener("offline", syncOnline);
     if (process.env.NODE_ENV === "production" && canRegister) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
+      void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(setRegistration).catch(() => {
         // Installation is optional; the online site still works if a browser blocks it.
       });
     }
@@ -78,6 +80,7 @@ export function Pwa() {
         <span>Connect to the internet to view market data.</span>
         <button className="cv-pwa-button" type="button" onClick={() => window.location.reload()}>Retry</button>
       </section>}
+      {supported && process.env.NODE_ENV === "production" && <UpdateControls registration={registration} offline={offline}/>}
       {supported && !standalone && !offline && process.env.NODE_ENV === "production" && <div className="cv-pwa">
         <button className="cv-pwa-button" type="button" disabled={busy} aria-expanded={install ? undefined : showHelp} onClick={requestInstall}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>

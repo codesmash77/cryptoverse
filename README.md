@@ -29,6 +29,8 @@ On the HTTPS site, select **Install CryptoVerse** near the footer or use your br
 
 Market data requires a connection. The installed app shows an offline notice rather than cached quotes. The service worker stores only `/offline.html`; it does not cache API calls, account/authentication pages, Next.js data requests or third-party responses. The dedicated legacy `/service-worker.js` remains available for retiring old Create React App installs.
 
+Use **App updates → Check for updates** near the footer, including in the installed app. Select **Install update** after finishing input or tool work; the waiting worker activates naturally after all older windows close. Close every CryptoVerse tab and app window, then reopen online. The app never forces worker activation. Select **Reload** only when activation is confirmed. Nothing clears stored preferences or account data. The build derives a deterministic source revision for the app and offline worker.
+
 To test locally, use `npm run build` then `npm start` on localhost. Service-worker registration is intentionally disabled in the development server.
 
 ## Soundtrack

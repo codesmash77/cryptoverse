@@ -8,3 +8,7 @@
 .cv-offline-notice strong { color: var(--lime); font-size: 1.3rem; }
 .shell:has(> .cv-offline-notice) > #main-content { display: none; }
 @media (display-mode: standalone) { .cv-pwa { display: none; } }
+
+.cv-update{margin:1rem 0;color:var(--muted);font-size:.82rem;border:1px solid var(--line);border-radius:8px;padding:.35rem .75rem;background:var(--panel)}
+.cv-update>summary{cursor:pointer;min-height:44px;align-content:center;color:var(--ink);font-weight:650}.cv-update>summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.cv-update section{padding:.2rem .1rem .7rem}.cv-update p{margin:.45rem 0;overflow-wrap:anywhere}.cv-update-build,.cv-update-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}.cv-update-build code{color:var(--ink);font-size:.82em}.cv-update-confirm{max-width:min(30rem,calc(100vw - 2rem));border:1px solid var(--line);border-radius:12px;padding:1.25rem;color:var(--ink);background:var(--panel);box-sizing:border-box}.cv-update-confirm::backdrop{background:#101017b8}.cv-update-confirm h2{font-size:1.25rem}.cv-update-confirm p{line-height:1.5}
