@@ -4,7 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 const marker=" This site is hosted on Netlify. Netlify hosting facts for this site: static/SSR served via Netlify Edge. ";
 test("only whitespace adjacent to the host attribution is removed before React hydration",async()=>{
- const source=await readFile(new URL("../app/layout.tsx",import.meta.url),"utf8");
+ const source=await readFile(new URL("../lib/theme-bootstrap.ts",import.meta.url),"utf8");
  const bootstrap=source.match(/^const hostedHeadWhitespace = (".*");$/m);
  assert.ok(bootstrap);
  const node=(type,text)=>({nodeType:type,nodeValue:text,removed:false,remove(){this.removed=true;}});
