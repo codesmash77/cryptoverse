@@ -48,3 +48,7 @@ Screenshots use labeled synthetic sample data; the public app defaults to CoinLo
 On a phone or tablet, tap or swipe horizontally on a price/comparison chart to inspect observations. Vertical drags still scroll the page and pinch zoom remains available. Trading-pair and directory tables use native horizontal scrolling, with keyboard focus support.
 
 Self-hosted OFL Oxanium, Barlow, and JetBrains Mono define the market terminal typography. No third-party font requests; the self-contained offline fallback embeds its local typefaces. Light mode uses cool olive instrument paper rather than white/lavender.
+
+### Quick navigation
+
+After scrolling, a compact Back control returns coin detail to the asset registry, and other sections to the dashboard. Top returns to the page's start. Both respect mobile safe areas, keyboard focus, reduced-motion scroll preference, and stay hidden while the compact menu, an editing input, policy dialog, or direct chart gesture is active.

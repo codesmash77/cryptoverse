@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { QuickNav } from "../components/quick-nav";
 import { SiteNav } from "../components/site-nav";
 import { Pwa } from "../components/pwa";
 import { SiteFooter } from "../components/site-footer";
@@ -33,6 +34,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1}><FirstUseGuide/>{children}</main>
       <Pwa/>
       <SiteFooter/>
+      <QuickNav/>
     </div>
   </body></html>;
 }

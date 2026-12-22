@@ -1,0 +1,10 @@
+.cv-quick-nav{position:fixed;z-index:20;inset-inline-end:max(8px,calc(env(safe-area-inset-right) + 6px));inset-block-end:max(10px,calc(env(safe-area-inset-bottom) + 7px));display:grid;gap:4px}
+.cv-quick-nav[hidden],body:has(dialog[open],.cv-navigation[data-menu-open=true]) .cv-quick-nav{display:none}
+.cv-quick-nav :is(a,button){display:grid;place-items:center;align-content:center;gap:1px;min-width:46px;min-height:46px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:700 .6rem/1.1 var(--mono);text-decoration:none;box-shadow:0 2px 8px #0002}
+.cv-quick-nav svg{width:18px;height:18px;fill:none;stroke:var(--lime);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cv-quick-nav :is(a,button):hover,.cv-quick-nav :is(a,button):focus-visible{border-color:var(--lime);color:var(--lime)}
+.cv-quick-nav :is(a,button):focus-visible{outline-offset:2px}
+@media(max-width:740px){.cv-quick-nav{grid-auto-flow:column}.shell{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:64px}
+}
+@media(prefers-reduced-motion:no-preference){.cv-quick-nav :is(a,button){transition:color .16s,border-color .16s}}

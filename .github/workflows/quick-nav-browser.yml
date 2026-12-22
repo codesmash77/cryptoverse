@@ -1,0 +1,33 @@
+name: Isolated quick navigation browser proof
+on:
+  push:
+    branches: [quick-nav-20261222]
+permissions:
+  contents: read
+jobs:
+  verify-quick-nav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CV_CI: "1"
+      NEXT_TELEMETRY_DISABLED: 1
+      CRYPTO_DATA_MODE: sample
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - shell: bash
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 8878 > /tmp/cv-float.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -40 /tmp/cv-float.log' EXIT
+          for tries in {1..60}; do curl -fsS http://127.0.0.1:8878/ >/dev/null && break; sleep 1; done
+          node tests/quick-nav-browser.cjs
