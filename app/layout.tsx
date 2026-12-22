@@ -19,7 +19,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#101017", colorScheme: "dark light" };
 
 // Apply the stored palette before the first body paint. No audio is created here.
-const themeBoot = "try{var t=localStorage.getItem('cryptoverse-theme')==='light'?'light':'dark';document.documentElement.dataset.cvTheme=t;document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#f1eff8':'#101017')}catch{}";
+// The host may add its HTML attribution comment after the charset. React
+// accepts the comment, but not the extra newline text node beside it in a
+// hydrated head. Normalize only that indentation and keep attribution intact.
+const hostedHeadWhitespace = "for(var n of document.head.childNodes){if(n.nodeType===8&&n.nodeValue?.startsWith(' This site is hosted on Netlify.')&&n.nodeValue.includes('Netlify hosting facts for this site:')){var a=n.previousSibling,b=n.nextSibling;for(var w of [a,b]){if(w?.nodeType===3&&!w.nodeValue.trim())w.remove()}}}";
+const themeBoot = "try{" + hostedHeadWhitespace + "}catch{};try{var t=localStorage.getItem('cryptoverse-theme')==='light'?'light':'dark';document.documentElement.dataset.cvTheme=t;document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#f1eff8':'#101017')}catch{}";
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBoot }}/></head><body>
