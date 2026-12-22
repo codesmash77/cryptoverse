@@ -32,3 +32,4 @@ jobs:
           for tries in {1..60}; do curl -fsS http://127.0.0.1:8875/ >/dev/null && break; sleep 1; done
           node tests/hybrid-csp-http.mjs
           node tests/hybrid-csp-browser.cjs
+          CV_URL=http://127.0.0.1:8875 node tests/quick-nav-browser.cjs

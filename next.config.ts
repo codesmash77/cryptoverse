@@ -15,7 +15,7 @@ const config: NextConfig = {
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       ],
-    }, ...(generated.ready ? [
+    }, ...(generated.ready && process.env.NODE_ENV==='production' ? [
       // Apply the exact trusted static 404 hash policy to other document
       // routes, excluding request-time routes and non-document assets.
       {source:"/((?!account(?:/|$)|crypto(?:/|$)|api(?:/|$)|_next(?:/|$)|fonts(?:/|$)|icons(?:/|$)|offline.html|sw.js|service-worker.js|mark.svg|manifest.webmanifest|robots.txt|favicon.ico).*)",headers:[{key:"Content-Security-Policy",value:generated.notFoundPolicy}]},
