@@ -29,6 +29,6 @@ export function snapshotEdgeCache(publicCoinLore:boolean,kind:MarketKind,result:
   const r=result as Record<string,unknown>;
   // Keep error, synthetic, delayed or partial snapshots out of shared caches.
   return r.source==="CoinLore"&&r.mode==="Live"&&typeof r.stamp==="number"&&
-    now-r.stamp>=-30_000&&now-r.stamp<7*60_000&&Array.isArray(r.assets)&&r.assets.length>0&&
+    now-r.stamp>=-30_000&&now-r.stamp<7*60_000&&Array.isArray(r.assets)&&r.assets.length===100&&
     !!r.global?"public, durable, max-age=45":null;
 }

@@ -15,9 +15,9 @@ test('rejects ambiguous or misspelled input and does not truncate dates',()=>{
 });
 test('only complete and fresh public CoinLore snapshots enter shared CDN cache',()=>{
   const now=Date.now();
-  const ok={source:'CoinLore',mode:'Live',stamp:now-1000,assets:[{id:'bitcoin'}],global:{}};
+  const ok={source:'CoinLore',mode:'Live',stamp:now-1000,assets:Array.from({length:100},(_,i)=>({id:'asset'+i})),global:{}};
   assert.match(snapshotEdgeCache(true,'snapshot',ok,now),/max-age=45/);
   for(const [mode,kind,r] of [[false,'snapshot',ok],[true,'returns',ok],[true,'snapshot',{...ok,mode:'Delayed'}],
-    [true,'snapshot',{...ok,global:null}],[true,'snapshot',{...ok,assets:[]}],[true,'snapshot',{...ok,stamp:now+60000}],[true,'snapshot',{...ok,stamp:now-480000}]])
+    [true,'snapshot',{...ok,global:null}],[true,'snapshot',{...ok,assets:[]}],[true,'snapshot',{...ok,assets:ok.assets.slice(0,99)}],[true,'snapshot',{...ok,stamp:now+60000}],[true,'snapshot',{...ok,stamp:now-480000}]])
     assert.equal(snapshotEdgeCache(mode,kind,r,now),null);
 });

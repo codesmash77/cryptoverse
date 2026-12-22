@@ -1,3 +1,4 @@
+import { observedFeedMode } from "./quote-state.ts";
 import { assets, type Asset, type Point } from "./market.ts";
 
 type RecordValue = Record<string, unknown>;
@@ -5,6 +6,7 @@ const asRecord=(x:unknown):RecordValue=>x!==null&&typeof x==="object"&&!Array.is
 const field=(x:unknown,k:string)=>asRecord(x)[k];
 const finite=(v:unknown):number|null=>typeof v==="number"&&Number.isFinite(v)?v:null;
 const number=(v:unknown)=>finite(v)??0;
+const amount=(v:unknown)=>{const n=finite(v);return n!==null&&n>=0?n:null;};
 const text=(v:unknown,max=120)=>typeof v==="string"?v.trim().slice(0,max):"";
 const list=(v:unknown)=>Array.isArray(v)?v:[];
 const dateMs=(v:unknown)=>typeof v==="number"?v*1000:typeof v==="string"?Date.parse(v):NaN;
@@ -27,7 +29,7 @@ export function parseTickers(json:unknown):Asset[] {
       glyph:sample?.glyph??symbol[0],color:sample?.color??palette[rank%palette.length],
       category:sample?.category??"Digital asset", description:sample?.description??"",
       legacy:sample?.legacy, price, rank,
-      seven:number(field(q,"percent_change_7d")),change:number(field(q,"percent_change_24h")),cap:number(field(q,"market_cap")),volume:number(field(q,"volume_24h")),
+      seven:finite(field(q,"percent_change_7d")),change:finite(field(q,"percent_change_24h")),cap:amount(field(q,"market_cap")),volume:amount(field(q,"volume_24h")),
       circulatingSupply:finite(field(row,"circulating_supply")), totalSupply:finite(field(row,"total_supply")), maxSupply:finite(field(row,"max_supply")), ath:finite(field(q,"ath_price")),
       timestamp:Number.isFinite(dateMs(field(row,"last_updated")))?dateMs(field(row,"last_updated")):null
     });
@@ -53,7 +55,7 @@ export function parseHistory(raw:unknown):Point[]{
 export function dayKey(timestamp:number){return new Date(timestamp).toISOString().slice(0,10);}
 export function validISODate(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+"T00:00:00Z"))&&dayKey(Date.parse(value+"T00:00:00Z"))===value;}
 export function dayPrice(points:Point[],date:string){return points.find(p=>dayKey(p.timestamp)===date)?.price??null;}
-export const freshness=(stamp:number|null,now=Date.now())=>stamp===null||Math.abs(now-stamp)>10*60*1000?"Delayed" as const:"Live" as const;
+export const freshness=(stamp:number|null,now=Date.now())=>observedFeedMode(stamp,now);
 export type ExternalReference={label:string;url:string};
 export function parseDetail(raw:unknown):{description:string;references:ExternalReference[];tags:string[];active:boolean|null;type:string}|null{
   if(!validProviderId(text(field(raw,"id"))))return null;

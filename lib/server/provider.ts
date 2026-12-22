@@ -13,8 +13,8 @@ function credentials(url:string):Record<string,string> {
   if(h==="pro-api.coingecko.com"&&process.env.COINGECKO_API_KEY?.trim())return {"x-cg-pro-api-key":process.env.COINGECKO_API_KEY.trim()};
   return {};
 }
-export async function bounded(url:string,ttl:number,maxBytes:number,target:"json"|"xml"="json"):Promise<string> {
-  const report=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(6500),headers:{Accept:target==="json"?"application/json":"application/rss+xml, application/xml, text/xml",...credentials(url)},...(maxBytes>2_000_000?{cache:"no-store" as const}:{next:{revalidate:ttl}})});
+export async function bounded(url:string,ttl:number,maxBytes:number,target:"json"|"xml"="json",bypassDataCache=false):Promise<string> {
+  const report=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(6500),headers:{Accept:target==="json"?"application/json":"application/rss+xml, application/xml, text/xml",...credentials(url)},...(bypassDataCache||maxBytes>2_000_000?{cache:"no-store" as const}:{next:{revalidate:ttl}})});
   const discard=async(code:number)=>{await report.body?.cancel().catch(()=>{});throw new FeedError(code);};
   if(!report.ok)return discard(report.status);
   const format=report.headers.get("content-type")?.toLowerCase()??"";

@@ -13,7 +13,7 @@ const indexes={
 } satisfies Record<string,Array<[string,string,number,string]>>;
 type Directory=keyof typeof indexes;
 function directory(kind:string){const rows:DirectoryRow[]=(indexes[kind as Directory]??[]).map(([name,metric,value,detail],i)=>({name,metric,value,detail,rank:i+1}));return {rows,count:rows.length,issue:rows.length?null:"Unknown sample directory.",...source};}
-function samplePairs(asset:Asset):MarketPair[]{return [0,1,2,3,4].map((i)=>({pair:asset.symbol+"/"+["USD","USDT","USDC","USD","USDT"][i],exchange:["Atlas Demo Exchange","Nightline Demo Exchange","Orbit Demo Exchange","Morrow Demo Exchange","Lantern Demo Exchange"][i],price:asset.price*(.996+i/450),volume:asset.volume/(i+3),url:null,category:i<4?"Sample spot":"Sample derivatives"}));}
+function samplePairs(asset:Asset):MarketPair[]{return [0,1,2,3,4].map((i)=>({pair:asset.symbol+"/"+["USD","USDT","USDC","USD","USDT"][i],exchange:["Atlas Demo Exchange","Nightline Demo Exchange","Orbit Demo Exchange","Morrow Demo Exchange","Lantern Demo Exchange"][i],price:asset.price*(.996+i/450),volume:asset.volume===null?null:asset.volume/(i+3),url:null,category:i<4?"Sample spot":"Sample derivatives"}));}
 function demoPrice(asset:Asset,date:string){const index=Math.round((Date.parse(date+"T00:00:00Z")-sampleAsOf)/86400000);const salt=[...asset.id].reduce((n,c)=>n+c.charCodeAt(0),0);const factor=1+.14*Math.sin(index/33+salt)+.07*Math.cos(index/9+salt/37)+.18*Math.sin(index/195+salt);
  return Math.max(.001,asset.price*factor);}
 const items=[

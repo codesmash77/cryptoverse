@@ -11,7 +11,7 @@ const hours = new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",hour:"2-digit",min
 export function Sparkline({asset}: {asset:Asset}) {
   const pts = series(asset,"7D").filter((_,i)=>i%3===0);
   const lo=Math.min(...pts.map(p=>p.price)), hi=Math.max(...pts.map(p=>p.price));
-  return <svg className={asset.seven>=0?"spark up":"spark down"} viewBox="0 0 82 25" aria-hidden="true"><polyline points={pts.map((p,i)=>(i*82/(pts.length-1)).toFixed(1)+","+(23-20*(p.price-lo)/Math.max(hi-lo,.0001)).toFixed(1)).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.55" vectorEffect="non-scaling-stroke"/></svg>;
+  return <svg className={(asset.seven??0)>=0?"spark up":"spark down"} viewBox="0 0 82 25" aria-hidden="true"><polyline points={pts.map((p,i)=>(i*82/(pts.length-1)).toFixed(1)+","+(23-20*(p.price-lo)/Math.max(hi-lo,.0001)).toFixed(1)).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.55" vectorEffect="non-scaling-stroke"/></svg>;
 }
 
 type Line = { label:string; values:Point[] };
@@ -21,33 +21,35 @@ export function Plot({lines, range, indexed=false, historical=false}: {lines:Lin
   const values=lines.flatMap(l=>l.values.map(v=>v.price));
   const floor=Math.min(...values), ceiling=Math.max(...values), span=Math.max(ceiling-floor,.00002);
   const min=floor-span*.12,max=ceiling+span*.08;
-  const x=(i:number,n:number)=>x0+i/(n-1)*(x1-x0);
+  const leader=lines[0].values;
+  const earliest=leader[0].timestamp,latest=leader.at(-1)!.timestamp;
+  const x=(stamp:number)=>x0+(stamp-earliest)/Math.max(1,latest-earliest)*(x1-x0);
   const y=(p:number)=>y1-(p-min)/(max-min)*(y1-y0);
   const fmt=(n:number)=>indexed?n.toFixed(1):n>=1000?"$"+(n/1000).toFixed(1)+"k":usd(n);
-  const leader=lines[0].values;
   const ix=selected===null?leader.length-1:Math.min(selected,leader.length-1);
-  const ratio=(ix/(leader.length-1));
+  const selectedTime=leader[ix].timestamp;
+  const closest=(entries:Point[],stamp:number)=>entries.reduce((best,p,i)=>Math.abs(p.timestamp-stamp)<Math.abs(entries[best].timestamp-stamp)?i:best,0);
   const onKey=(e:React.KeyboardEvent<SVGSVGElement>)=>{if(!["ArrowLeft","ArrowRight","Home","End","Escape"].includes(e.key))return;e.preventDefault();setSelected(e.key==="Escape"?null:e.key==="Home"?0:e.key==="End"?leader.length-1:Math.max(0,Math.min(leader.length-1,ix+(e.key==="ArrowLeft"?-1:1))));};
   return <div className="plot">
     <svg viewBox="0 0 733 235" role="img" tabIndex={0} aria-label={(historical?"Historical ":"Simulated ")+range+" "+(indexed?"rebased comparison":"price chart")+". Use arrow keys to read values."} onKeyDown={onKey}
-      onPointerMove={e=>{if(e.pointerType==="touch")return;const rect=e.currentTarget.getBoundingClientRect();setSelected(Math.max(0,Math.min(leader.length-1,Math.round(((e.clientX-rect.left)/rect.width*733-x0)/(x1-x0)*(leader.length-1)))));}}
+      onPointerMove={e=>{if(e.pointerType==="touch")return;const rect=e.currentTarget.getBoundingClientRect();setSelected(closest(leader,earliest+((e.clientX-rect.left)/rect.width*733-x0)/(x1-x0)*(latest-earliest)));}}
       onPointerLeave={()=>setSelected(null)} >
       <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor={palette[0]} stopOpacity=".26"/><stop offset="1" stopColor={palette[0]} stopOpacity="0"/></linearGradient></defs>
       {[0,1,2,3,4].map(i=>{const p=max-i*(max-min)/4;return <g key={i}><line x1={x0} x2={x1} y1={y(p)} y2={y(p)} className="chart-grid"/><text x={2} y={y(p)+4}>{fmt(p)}</text></g>;})}
-      {[0,1,2,3,4,5].map(i=>{const j=Math.round(i/5*(leader.length-1));return <g key={i}><line x1={x(j,leader.length)} x2={x(j,leader.length)} y1={y0} y2={y1} className="chart-grid chart-vertical"/><text x={x(j,leader.length)} y={224} textAnchor={i===0?"start":i===5?"end":"middle"}>{(range==="24H"||range==="3H"?hours:months).format(leader[j].timestamp)}</text></g>;})}
-      {lines.map((l,i)=>{const points=l.values.map((p,j)=>x(j,l.values.length).toFixed(2)+","+y(p.price).toFixed(2)).join(" ");return <g key={l.label}>{i===0&&!indexed&&<polygon points={x0+","+y1+" "+points+" "+x1+","+y1} fill={"url(#"+gradient+")"}/>}<polyline points={points} fill="none" stroke={palette[i]} strokeWidth="2.35" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/></g>;})}
-      {selected!==null&&<line x1={x(ix,leader.length)} x2={x(ix,leader.length)} y1={y0} y2={y1} className="chart-cross"/>}
-      {lines.map((l,i)=>{const j=Math.round(ratio*(l.values.length-1));return <circle key={l.label} cx={x(j,l.values.length)} cy={y(l.values[j].price)} r="4.25" fill={palette[i]} stroke="#12121a" strokeWidth="1.4"/>;})}
+      {[0,1,2,3,4,5].map(i=>{const j=Math.round(i/5*(leader.length-1));return <g key={i}><line x1={x(leader[j].timestamp)} x2={x(leader[j].timestamp)} y1={y0} y2={y1} className="chart-grid chart-vertical"/><text x={x(leader[j].timestamp)} y={224} textAnchor={i===0?"start":i===5?"end":"middle"}>{(range==="24H"||range==="3H"?hours:months).format(leader[j].timestamp)}</text></g>;})}
+      {lines.map((l,i)=>{const points=l.values.map(p=>x(p.timestamp).toFixed(2)+","+y(p.price).toFixed(2)).join(" ");return <g key={l.label}>{i===0&&!indexed&&<polygon points={x0+","+y1+" "+points+" "+x1+","+y1} fill={"url(#"+gradient+")"}/>}<polyline points={points} fill="none" stroke={palette[i]} strokeWidth="2.35" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/></g>;})}
+      {selected!==null&&<line x1={x(selectedTime)} x2={x(selectedTime)} y1={y0} y2={y1} className="chart-cross"/>}
+      {lines.map((l,i)=>{const j=closest(l.values,selectedTime);return <circle key={l.label} cx={x(l.values[j].timestamp)} cy={y(l.values[j].price)} r="4.25" fill={palette[i]} stroke="#12121a" strokeWidth="1.4"/>;})}
     </svg>
-    <div className="chart-readout" role="status">{selected===null?<span>{historical?"Historical provider observations · UTC":"Illustrative price history · UTC"}</span>:<><span>{months.format(leader[ix].timestamp)} · {hours.format(leader[ix].timestamp)} UTC</span>{lines.map(l=><strong key={l.label}>{l.label} {indexed?l.values[Math.round(ratio*(l.values.length-1))].price.toFixed(2):usd(l.values[Math.round(ratio*(l.values.length-1))].price)}</strong>)}</>}</div>
+    <div className="chart-readout" role="status">{selected===null?<span>{historical?"Historical provider observations · UTC":"Illustrative price history · UTC"}</span>:<><span>{months.format(leader[ix].timestamp)} · {hours.format(leader[ix].timestamp)} UTC</span>{lines.map(l=><strong key={l.label}>{l.label} {indexed?l.values[closest(l.values,selectedTime)].price.toFixed(2):usd(l.values[closest(l.values,selectedTime)].price)}</strong>)}</>}</div>
   </div>;
 }
 export function Chart({asset,live=false}: {asset:Asset;live?:boolean}) {
   const [range,setRange]=useState<Range>("7D");
-  const feed=useMarketRequest<{points:Point[];issue:string|null;source?:string}>("history",{asset:asset.id,range},live);
+  const feed=useMarketRequest<{points:Point[];issue:string|null;source?:string;sample?:boolean}>("history",{asset:asset.id,range},live);
   return <section className="panel chart-panel" aria-label={asset.name+" price history"}>
     <div className="panel-top"><div className="chart-title"><Coin asset={asset}/><div><h2>{asset.name} / USD</h2><span>MARKET SIGNAL · {asset.symbol}</span></div></div><div className="segments" aria-label="Chart time range" role="group">{ranges.map(r=><button type="button" key={r} aria-pressed={range===r} onClick={()=>setRange(r)}>{r}</button>)}</div></div>
     <div className="chart-price"><strong>{usd(asset.price)}</strong><Change value={asset.change}/><small>24H</small></div>
-    {live?(feed.data?.points?.length??0)>1?<><div className="chart-source">{feed.data?.source} · Provider history</div><Plot key={range} lines={[{label:asset.symbol,values:feed.data!.points}]} range={range} historical/></>:<p role="status" className="empty">{feed.loading?"Loading provider history…":feed.data?.issue??"No provider observations are available in this range."}</p>:<Plot key={range} lines={[{label:asset.symbol,values:series(asset,range)}]} range={range}/>}
+    {live?!feed.data?.sample&&(feed.data?.points?.length??0)>1?<><div className="chart-source">{feed.data?.source} · Last observation {new Date(feed.data!.points.at(-1)!.timestamp).toISOString().replace("T"," ").slice(0,16)} UTC</div><Plot key={range} lines={[{label:asset.symbol,values:feed.data!.points}]} range={range} historical/></>:<p role="status" className="empty">{feed.loading?"Loading provider history…":feed.data?.issue??"No provider observations are available in this range."}</p>:<Plot key={range} lines={[{label:asset.symbol,values:series(asset,range)}]} range={range}/>}
   </section>;
 }

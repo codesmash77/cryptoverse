@@ -1,11 +1,12 @@
 export type Asset = {
   id: string; symbol: string; name: string; glyph: string; color: string;
-  price: number; change: number; seven: number; cap: number; volume: number;
+  price: number; change: number|null; seven: number|null; cap: number|null; volume: number|null;
   category: string; description: string; legacy?: string;
   providerId?: string; rank?: number; circulatingSupply?: number|null; totalSupply?: number|null; maxSupply?: number|null; ath?: number|null; timestamp?: number|null;
 };
 
-export const assets: readonly Asset[] = [
+export type SampleAsset=Asset&{change:number;seven:number;cap:number;volume:number};
+export const assets: readonly SampleAsset[] = [
   { id: "bitcoin", symbol: "BTC", name: "Bitcoin", glyph: "₿", color: "#ffae59", price: 97428.36, change: 2.84, seven: 8.31, cap: 1.93e12, volume: 36.43e9, category: "Digital money", legacy: "Qwsogvtv82FCd", description: "Bitcoin is a peer-to-peer network for transferring value. Its proof-of-work consensus does not depend on a central issuer." },
   { id: "ethereum", symbol: "ETH", name: "Ethereum", glyph: "◆", color: "#a899ff", price: 3248.72, change: 1.42, seven: 5.82, cap: 391.12e9, volume: 17.04e9, category: "Smart contracts", legacy: "razxDUgYGNAdQ", description: "Ethereum is a proof-of-stake blockchain that runs smart contracts. ETH is used to pay network fees and secure the network through staking." },
   { id: "tether", symbol: "USDT", name: "Tether", glyph: "₮", color: "#4fe7b4", price: 1.0001, change: 0.01, seven: 0.02, cap: 142.21e9, volume: 58.03e9, category: "Stablecoin", legacy: "HIVsRcGKkPFtW", description: "Tether issues USDT, a token designed to track the US dollar. Stablecoins have issuer, liquidity and depeg risks." },
@@ -36,7 +37,7 @@ export type Point = { timestamp: number; price: number };
 export function series(asset: Asset, range: Range): Point[] {
   const conf = rangeData[range];
   const seed = [...asset.symbol].reduce((n, c) => n + c.charCodeAt(0), 0);
-  const drift = (range === "24H" ? asset.change : asset.seven) / 100 * conf.drift;
+  const drift = ((range === "24H" ? asset.change : asset.seven) ?? 0) / 100 * conf.drift;
   const swing = asset.category === "Stablecoin" ? .0003 : range === "24H" ? .010 : range === "7D" ? .022 : .045;
   return Array.from({ length: conf.points }, (_, i) => {
     const t = i / (conf.points - 1);
@@ -44,7 +45,7 @@ export function series(asset: Asset, range: Range): Point[] {
     const wave = (Math.sin(i * .55 + seed) * .38 + Math.sin(i * 1.77 + seed * .13) * .22 + Math.sin(t * Math.PI * 7 + seed * .03) * .63) * Math.sin(t * Math.PI);
     const knee = Math.max(0, (t - .48) * (.88 - t)) * 2.6;
     const startRatio = 1 / Math.max(.15, 1 + drift);
-    const ratio = startRatio + (1 - startRatio) * t + swing * wave + swing * knee * (asset.change < 0 ? -1 : 1);
+    const ratio = startRatio + (1 - startRatio) * t + swing * wave + swing * knee * ((asset.change ?? 0) < 0 ? -1 : 1);
     return { timestamp: sampleAsOf - (conf.points - 1 - i) * conf.minutes * 60 * 1000, price: last ? asset.price : asset.price * Math.max(.08, ratio) };
   });
 }

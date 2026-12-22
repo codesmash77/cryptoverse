@@ -9,6 +9,7 @@ const rec=(v:unknown):Record<string,unknown>=>v&&typeof v==="object"&&!Array.isA
 const rows=(v:unknown)=>Array.isArray(v)?v.map(rec):Object.values(rec(v)).map(rec);
 const txt=(v:unknown,n=80)=>typeof v==="string"?v.trim().slice(0,n):"";
 const num=(v:unknown)=>typeof v==="string"&&/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(v)||typeof v==="number"?Number.isFinite(Number(v))?Number(v):null:null;
+const amount=(v:unknown)=>{const n=num(v);return n!==null&&n>=0?n:null;};
 const time=(v:unknown)=>typeof v==="string"&&Number.isFinite(Date.parse(v))?Date.parse(v):null;
 const cached=new Map<string,{until:number;value:Record<string,unknown>}>();
 const calls=new Map<string,Promise<Record<string,unknown>>>();
@@ -18,7 +19,10 @@ async function send(path:string, ttl:number){
   if(delay>5000)throw new Error("CoinLore request queue saturated");
   nextCall=stamp+delay+1050;
   if(delay)await new Promise(r=>setTimeout(r,delay));
-  return rec(JSON.parse(await bounded(base+path,ttl,600000)));
+  // Quotes are already coalesced in this process and cached at the public
+  // edge. Do not stack Next Data Cache stale revalidation on recent snapshots.
+  const latest=path==="tickers/?limit=100"||path==="global/";
+  return rec(JSON.parse(await bounded(base+path,ttl,600000,"json",latest)));
 }
 function query(path:string,ttl=300){
   const saved=cached.get(path);if(saved&&saved.until>Date.now())return Promise.resolve(saved.value);
@@ -35,10 +39,10 @@ function quote(row:Record<string,unknown>, stamp:number|null):Asset|null{
   const providerId=txt(row.id,12);
   if(!id||!name||!symbol||!/^\d{1,12}$/.test(providerId)||rank===null||!Number.isSafeInteger(rank)||rank<=0||price===null||price<=0)return null;
   const canonical=canonicalAlias(providerId,id), known=assets.find(a=>a.id===canonical);
-  return {id:canonical, name, symbol, price, rank, providerId, timestamp:stamp,glyph:known?.glyph??symbol[0],color:known?.color??palette[rank%palette.length],category:known?.category??"Digital asset",description:known?.description??"",legacy:known?.legacy,cap:num(row.market_cap_usd)??0,volume:num(row.volume_24h_usd)??0,change:num(row.percent_change_24h)??0,seven:num(row.percent_change_7d)??0,circulatingSupply:num(row.circulating_supply),totalSupply:num(row.total_supply),maxSupply:num(row.max_supply)};
+  return {id:canonical, name, symbol, price, rank, providerId, timestamp:stamp,glyph:known?.glyph??symbol[0],color:known?.color??palette[rank%palette.length],category:known?.category??"Digital asset",description:known?.description??"",legacy:known?.legacy,cap:amount(row.market_cap_usd),volume:amount(row.volume_24h_usd),change:num(row.percent_change_24h),seven:num(row.percent_change_7d),circulatingSupply:num(row.circulating_supply),totalSupply:num(row.total_supply),maxSupply:num(row.max_supply)};
 }
 async function assetList(){
-  const body=await query("tickers/?limit=100");
+  const body=await query("tickers/?limit=100",180);
   const stamp=time(rec(body.meta).synced_at);
   const usedIds=new Set<string>(), usedSlugs=new Set<string>();
   return rows(body.data).slice(0,100).map(x=>quote(x,stamp)).filter((x):x is Asset=>{
@@ -53,11 +57,11 @@ async function lookup(id:string){
   return catalog.find(a=>a.id===slug||a.providerId===slug||externalSlug(a.id)===slug)??null;
 }
 async function snapshot(){
-  const [a,g,e]=await Promise.allSettled([assetList(),query("global/",600),query("exchanges/",1800)]);
+  const [a,g,e]=await Promise.allSettled([assetList(),query("global/",300),query("exchanges/",1800)]);
   const equities=a.status==="fulfilled"?a.value:[];
   const raw=g.status==="fulfilled"?rec(g.value.data):{};
   const cap=num(raw.total_mcap), volume=num(raw.total_volume), dominance=num(raw.btc_d), cryptocurrencies=num(raw.coins_count);
-  const global=cap!==null&&cap>0&&volume!==null&&volume>=0&&dominance!==null&&dominance>=0&&dominance<=100&&cryptocurrencies!==null&&Number.isSafeInteger(cryptocurrencies)&&cryptocurrencies>0?{cap,volume,dominance,cryptocurrencies,marketPairs:num(raw.active_markets),exchanges:e.status==="fulfilled"?num(rec(e.value.meta).total):null,timestamp:null}:null;
+  const global=cap!==null&&cap>0&&volume!==null&&volume>=0&&dominance!==null&&dominance>=0&&dominance<=100&&cryptocurrencies!==null&&Number.isSafeInteger(cryptocurrencies)&&cryptocurrencies>0?{cap,volume,dominance,cryptocurrencies,marketPairs:num(raw.active_markets),exchanges:e.status==="fulfilled"?num(rec(e.value.meta).total):null,timestamp:g.status==="fulfilled"?time(rec(g.value.meta).synced_at):null}:null;
   const stamp=equities[0]?.timestamp??null;
   return {assets:equities,global,stamp,mode:equities.length?freshness(stamp):"Unavailable",source};
 }

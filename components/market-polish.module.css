@@ -65,3 +65,7 @@
   .globe { animation: none; }
   .pulse { visibility: hidden !important; }
 }
+
+.feedActions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .85rem}
+.feedActions button{min-height:44px;max-width:100%;padding:.5rem .85rem;border:1px solid var(--line);border-radius:.45rem;color:inherit;background:transparent;font:inherit;font-weight:600;cursor:pointer}
+.feedActions button:hover,.feedActions button:focus-visible{border-color:currentColor}
