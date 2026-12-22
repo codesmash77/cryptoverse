@@ -1,0 +1,23 @@
+name: Read-only held hybrid preview verification
+on:
+  push:
+    branches: [csp-hybrid-hosted-proof-20261222]
+permissions:
+  contents: read
+jobs:
+  verify-hosted-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CV_PREVIEW: "https://deploy-preview-2--cryptoverse-terminal.netlify.app"
+      CV_EXPECTED: "9060ce3ce042821f"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/hybrid-hosted-browser.cjs
