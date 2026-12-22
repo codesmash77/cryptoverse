@@ -11,8 +11,16 @@ const config: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; img-src 'self' data:; font-src 'self' data:" + (process.env.NODE_ENV === "production" ? "; connect-src 'self'" : "") },
       ],
+    }, {
+      source: "/offline.html",
+      headers: [{key:"Content-Security-Policy",value:"default-src 'none'; style-src 'sha256-ZJ102+EomQTfGFQWKJUUHXGcY0nB3ZaCo+i/ZkIxPRM='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"}],
+    }, {
+      source: "/api/market",
+      headers: [{key:"Content-Security-Policy",value:"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"}],
+    }, {
+      source: "/api/auth/:path*",
+      headers: [{key:"Content-Security-Policy",value:"frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"}],
     }, {
       source: "/sw.js",
       headers: [

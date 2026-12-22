@@ -100,3 +100,22 @@ body{font-family:var(--body-font);background:radial-gradient(ellipse at 78% 0%,v
 }
 @media(hover:hover){.metric:hover{border-color:var(--violet)}.button.primary:hover{box-shadow:0 0 22px #c4fb4340}}
 @keyframes market-entry{from{transform:translateY(3px)}to{transform:none}}
+
+/* Finite, provider-normalized coin palette; no inline style attributes. */
+.coin-ffae59{--coin:#ffae59}
+.coin-a899ff{--coin:#a899ff}
+.coin-4fe7b4{--coin:#4fe7b4}
+.coin-77d9f6{--coin:#77d9f6}
+.coin-ffe678{--coin:#ffe678}
+.coin-9bfcae{--coin:#9bfcae}
+.coin-82b6ff{--coin:#82b6ff}
+.coin-efbe74{--coin:#efbe74}
+.coin-6594ff{--coin:#6594ff}
+.coin-ff818d{--coin:#ff818d}
+.coin-7196ff{--coin:#7196ff}
+.coin-a9bcdf{--coin:#a9bcdf}
+.coin-ad93ff{--coin:#ad93ff}
+.coin-c4fb43{--coin:#c4fb43}
+.coin-66d8fb{--coin:#66d8fb}
+.coin-ff9cab{--coin:#ff9cab}
+.coin-8be5bc{--coin:#8be5bc}

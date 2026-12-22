@@ -1,10 +1,11 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { moneyCompact, percent, type Asset } from "../lib/market";
 
 export function Chip({children}: {children: ReactNode}) { return <span className="chip">{children}</span>; }
 export function Status() { return null; }
-export function Coin({asset}: {asset: Asset}) {return <span className="coin" style={{"--coin": asset.color} as CSSProperties} aria-hidden="true">{asset.glyph}</span>;}
+const coinColors = new Set(['ffae59','a899ff','4fe7b4','77d9f6','ffe678','9bfcae','82b6ff','efbe74','6594ff','ff818d','7196ff','a9bcdf','ad93ff','c4fb43','66d8fb','ff9cab','8be5bc']);
+export function Coin({asset}: {asset: Asset}) {const key=asset.color.slice(1).toLowerCase();return <span className={'coin coin-'+(coinColors.has(key)?key:'ad93ff')} aria-hidden="true">{asset.glyph}</span>;}
 export function Change({value}: {value: number|null}) {if(value===null)return <span className="change" aria-label="Change not reported">—</span>;return <span className={"change "+(value >= 0 ? "up":"down")}>{value > 0 ? "↗ " : value < 0 ? "↘ " : ""}{percent(value)}</span>;}
 export function Heading({label,title,detail}: {label:string;title:string;detail:string}) {return <><Status/><div className="subheading"><span className="eyebrow">// {label}</span><h1>{title}<strong>.</strong></h1><p>{detail}</p></div></>;}
 export function Stats({items}: {items: {label:string; value:string; foot:ReactNode}[]}) {return <section className="metrics" aria-label="Snapshot metrics">{items.map((s,i)=><div className="metric" key={s.label}><div className="metric-top"><span>{s.label}</span><span>0{i+1}</span></div><strong>{s.value}</strong><div>{s.foot}</div></div>)}</section>;}
