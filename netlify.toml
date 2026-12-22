@@ -17,3 +17,21 @@
     Cache-Control = "no-cache, no-store, must-revalidate"
     X-Content-Type-Options = "nosniff"
     Content-Security-Policy = "default-src 'none'; script-src 'self'; connect-src 'self'"
+
+# Public static fallback can bypass Next's server header rules. Pin the exact
+# self-contained stylesheet here as well; do not accept arbitrary inline CSS.
+[[headers]]
+  for = "/offline.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; style-src 'sha256-ZJ102+EomQTfGFQWKJUUHXGcY0nB3ZaCo+i/ZkIxPRM='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+
+# Candidate-only contexts; production master and its environment are unchanged.
+[context.branch-deploy.environment]
+  CRYPTO_DATA_MODE = "sample"
+  APP_ORIGIN = ""
+[context.deploy-preview.environment]
+  CRYPTO_DATA_MODE = "sample"
+  APP_ORIGIN = ""
