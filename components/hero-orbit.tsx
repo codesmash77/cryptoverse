@@ -12,7 +12,12 @@ export function HeroOrbit(){
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     let inView=true;
     const sync=()=>{
-      const run=inView&&!document.hidden&&!reduced.matches;
+      const run=inView&&!document.hidden;
+      const gentle=document.documentElement.dataset.cvMotion==="gentle";
+      for(const node of visual.querySelectorAll("animateMotion")){
+        const next=node.getAttribute(gentle?"data-gentle-dur":"data-full-dur");
+        if(next&&node.getAttribute("dur")!==next)node.setAttribute("dur",next);
+      }
       target.dataset.orbitActive=String(run);
       if(run)visual.unpauseAnimations?.();else visual.pauseAnimations?.();
     };
@@ -20,10 +25,13 @@ export function HeroOrbit(){
       ?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync();},{threshold:0})
       :undefined;
     observer?.observe(target);
+    const restart=()=>{visual.setCurrentTime?.(0);sync();};
     reduced.addEventListener("change",sync);
+    document.addEventListener("cv-motion-change",sync);
+    document.addEventListener("cv-motion-restart",restart);
     document.addEventListener("visibilitychange",sync);
     sync();
-    return ()=>{observer?.disconnect();reduced.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);};
+    return ()=>{observer?.disconnect();reduced.removeEventListener("change",sync);document.removeEventListener("cv-motion-change",sync);document.removeEventListener("cv-motion-restart",restart);document.removeEventListener("visibilitychange",sync);};
   },[]);
   return <div className="hero-art" ref={container} data-orbit="network" aria-hidden="true">
     <svg ref={svg} viewBox="0 0 500 290" fill="none">
@@ -58,14 +66,15 @@ export function HeroOrbit(){
         </g>
       </g>
       <g className={styles.relayRing}>
-        <ellipse cx="264" cy="143" rx="165" ry="42" transform="rotate(-24 264 143)" className={styles.signal} strokeWidth="1.4"/>
+        <ellipse cx="264" cy="143" rx="165" ry="42" transform="rotate(-24 264 143)" className={styles.signal} strokeWidth="1.7"/>
+        <ellipse cx="264" cy="143" rx="165" ry="42" transform="rotate(-24 264 143)" className={styles.orbitTrace} strokeWidth="2.3" strokeDasharray="10 30"/>
         <g transform="rotate(-24 264 143)" className={styles.satellites} data-motion-part="satellites">
-          <circle r="5" className={styles.satellite}><animateMotion dur="5.4s" begin="0s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
-          <circle r="3" className={styles.satellite}><animateMotion dur="5.4s" begin="-2.7s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
+          <circle r="6" className={styles.satellite}><animateMotion dur="5.4s" data-full-dur="5.4s" data-gentle-dur="10.8s" begin="0s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
+          <circle r="4" className={styles.satellite}><animateMotion dur="5.4s" data-full-dur="5.4s" data-gentle-dur="10.8s" begin="-2.7s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
         </g>
         <ellipse cx="264" cy="143" rx="184" ry="58" transform="rotate(24 264 143)" className={styles.dial} strokeDasharray="7 10" strokeOpacity=".62"/>
         <g transform="rotate(24 264 143)" className={styles.satellites} data-motion-part="satellites">
-          <rect x="-2.6" y="-2.6" width="5.2" height="5.2" className={styles.secondarySatellite}><animateMotion dur="7s" begin="-1.8s" repeatCount="indefinite" path="M80 143a184 58 0 1 0 368 0a184 58 0 1 0 -368 0"/></rect>
+          <rect x="-2.6" y="-2.6" width="5.2" height="5.2" className={styles.secondarySatellite}><animateMotion dur="7s" data-full-dur="7s" data-gentle-dur="14s" begin="-1.8s" repeatCount="indefinite" path="M80 143a184 58 0 1 0 368 0a184 58 0 1 0 -368 0"/></rect>
         </g>
       </g>
       <g className={styles.contact}>

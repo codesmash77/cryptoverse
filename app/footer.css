@@ -191,7 +191,5 @@
 @media (max-width: 375px) {
   .cv-footer-top > span:last-child { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cv-footer-circuit .cv-footer-beam { animation: none; }
-}
+html[data-cv-motion="gentle"] .cv-footer-circuit .cv-footer-beam{animation-duration:22s}
 

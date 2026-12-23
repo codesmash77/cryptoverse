@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {MotionControl} from "./motion-control";
 import { type ReactNode, useId, useRef } from "react";
 
 const coinlore = "https://www.coinlore.com/cryptocurrency-data-api";
@@ -46,7 +47,7 @@ function Policy({ title, children }: { title: string; children: ReactNode }) {
 
 function Privacy() {
   return <Policy title="Privacy">
-    <section><h3>Using the public site</h3><p>No account is required to browse this public site. It does not connect to wallets, place trades, or accept payments. The light or dark theme preference is stored in your browser. Audio starts only when you choose to play it.</p></section>
+    <section><h3>Using the public site</h3><p>No account is required to browse this public site. It does not connect to wallets, place trades, or accept payments. The light or dark theme and optional decorative-motion preference are stored in your browser. Audio starts only when you choose to play it.</p></section>
     <section><h3>Site requests and market data</h3><p>Netlify hosts this site and may process routine request information, such as your IP address. See the <Outbound href="https://www.netlify.com/privacy/">Netlify privacy notice</Outbound> and its <Outbound href="https://docs.netlify.com/manage/monitoring/log-drains/">log documentation</Outbound>. The CryptoVerse server retrieves public market data from <Outbound href={coinlore}>CoinLore</Outbound>.</p></section>
     <section><h3>Calculators and other sites</h3><p>Calculator totals are computed in your browser. A historical price lookup sends the selected asset and dates to this site’s market API; it does not send the quantity entered. External sites linked here have their own privacy practices. For questions, see <Outbound href={creator}>the creator’s GitHub profile</Outbound>.</p></section>
   </Policy>;
@@ -88,6 +89,7 @@ export function SiteFooter() {
             <h2>Site policies</h2>
             <Privacy />
             <Terms />
+            <MotionControl/>
           </nav>
         </div>
       </div>

@@ -22,7 +22,7 @@ type Synth = ReturnType<typeof createTerminalScore>;
 function applyTheme(next: Theme) {
   const root = document.documentElement;
   root.dataset.cvTheme = next;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#e9ede6" : "#0c101a");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f7f3e8" : "#0c101a");
 }
 
 export function Preferences() {

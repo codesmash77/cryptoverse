@@ -3,7 +3,7 @@ const {chromium}=require(process.env.CV_PLAYWRIGHT||'playwright');
 const base=process.env.CV_URL||'http://127.0.0.1:8875';
 const part=name=>`[data-motion-part="${name}"]`;
 (async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.CV_CHROMIUM?{executablePath:process.env.CV_CHROMIUM,args:['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage']}:{})});
+ const browser=await chromium.launch({headless:true,...(process.env.CV_CHROMIUM?{executablePath:process.env.CV_CHROMIUM,args:['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-timer-throttling','--disable-renderer-backgrounding']}:{})});
  try {
   // HTML alone already animates the SVG and logo. No hydration or market request is required.
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900}});
@@ -29,6 +29,7 @@ const part=name=>`[data-motion-part="${name}"]`;
     if(theme!==current)await page.getByRole('button',{name:'Switch to '+theme+' mode'}).click();
     await page.locator('[data-orbit="network"]').scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('[data-orbit="network"]').dataset.orbitActive==='true');
+    await page.waitForFunction(()=>document.querySelector('[data-motion-part=globe]').getAnimations()[0]?.currentTime>400);
     const a=await read();
     await page.waitForTimeout(1150);
     const b=await read();
@@ -43,12 +44,22 @@ const part=name=>`[data-motion-part="${name}"]`;
    await page.locator('[data-orbit="network"]').scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>document.querySelector('[data-orbit="network"]').dataset.orbitActive==='true');
    await page.emulateMedia({reducedMotion:'reduce'});
-   await page.waitForFunction(()=>document.querySelector('[data-orbit="network"]').dataset.orbitActive==='false');
-   const c=await read();await page.waitForTimeout(450);const d=await read();
-   for(const key of ['globe','meridians','dial','sigil','ambient'])assert.equal(c[key],d[key],'reduced motion '+key);
-   assert.equal(await page.locator(part('satellites')).first().evaluate(e=>getComputedStyle(e).visibility),'hidden');
-   await page.emulateMedia({reducedMotion:'no-preference'});
-   await page.waitForFunction(()=>document.querySelector('[data-orbit="network"]').dataset.orbitActive==='true');
+   await page.waitForFunction(()=>document.documentElement.dataset.cvMotion==='gentle'&&document.querySelector('[data-orbit="network"]').dataset.orbitActive==='true');
+   await page.waitForFunction(()=>document.querySelector('[data-motion-part=globe]').getAnimations()[0]?.currentTime>400);
+   const c=await read();await page.waitForTimeout(1100);const d=await read();
+   for(const key of ['globe','meridians','dial','sigil','satellite'])assert.notEqual(c[key],d[key],'gentle motion '+key);
+   assert.equal(await page.locator(part('satellites')).first().evaluate(e=>getComputedStyle(e).visibility),'visible');
+   if([390,1440].includes(width)){
+    const cdp=await context.newCDPSession(page);
+    const frame=async(i)=>{const {data}=await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true});require('node:fs').writeFileSync('/tmp/cv-editorial-'+width+'-gentle-'+i+'.png',Buffer.from(data,'base64'));};
+    if(width===390)await page.locator('[data-orbit="network"]').scrollIntoViewIfNeeded();else await page.evaluate(()=>scrollTo(0,0));await frame(0);await page.waitForTimeout(1100);await frame(1);
+   }
+   await page.getByRole('button',{name:'Restart full decorative motion'}).click();
+   await page.waitForFunction(()=>document.documentElement.dataset.cvMotion==='full');assert.equal(await page.evaluate(()=>localStorage.getItem('cryptoverse-motion')),'full');
+   await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.documentElement.dataset.cvMotion==='full');
+   await page.getByRole('button',{name:'Follow device motion preference'}).click();await page.waitForFunction(()=>document.documentElement.dataset.cvMotion==='gentle');
+   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>document.documentElement.dataset.cvMotion==='full');
+   console.log('PASS',width,'gentle continuous motion, visible orbit nodes, persistent full restart and reset');
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    await context.close();
   }

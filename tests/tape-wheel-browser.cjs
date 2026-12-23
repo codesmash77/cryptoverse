@@ -9,7 +9,7 @@ for(const width of [390,1440]){
  const tape=p.getByRole('region',{name:'Market tape, scroll horizontally for more quotes'});await tape.waitFor();
  const rootColor=()=>p.locator('html').evaluate(n=>getComputedStyle(n).scrollbarColor),dark=await rootColor();a.equal(dark,'rgb(130, 116, 159) rgb(26, 27, 39)');
  a.equal(await tape.evaluate(n=>getComputedStyle(n).scrollbarColor),dark);await p.getByRole('button',{name:'Switch to light mode'}).click();
- a.equal(await rootColor(),'rgb(102, 128, 108) rgb(226, 233, 223)');await p.getByRole('button',{name:'Switch to dark mode'}).click();a.equal(await rootColor(),dark);
+ a.equal(await rootColor(),'rgb(86, 125, 84) rgb(237, 231, 215)');await p.getByRole('button',{name:'Switch to dark mode'}).click();a.equal(await rootColor(),dark);
  const before=await tape.evaluate(n=>({max:n.scrollWidth-n.clientWidth,left:n.scrollLeft}));const box=await tape.boundingBox();
  await p.mouse.move(box.x+Math.min(box.width/3,80),box.y+box.height/2);const y=await p.evaluate(()=>scrollY);
  await p.mouse.wheel(0,90);await p.waitForTimeout(800);

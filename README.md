@@ -70,3 +70,5 @@ After scrolling, a compact Back control returns coin detail to the asset registr
 Deploy-preview validation checks the immutable hosted worker revision before testing. A ready deploy's metadata alone is not sufficient if the checkout has not caught up with the Git ref.
 
 Market tape and native scrollbars: theme-matched dark/light scrollbars, with vertical mouse-wheel input translated only when the quote strip actually overflows horizontally. Touch, keyboard, native horizontal trackpad movement, zoom gestures, and page scrolling at tape boundaries remain native.
+
+Daybook light palette and continuous decorative art: the network sculpture, ticker status accent, brand and footer traces remain alive by default; reduced-motion devices use gentler geometry rather than a frozen image. The footer Motion control restores/restarts full art, or returns to the device preference. Financial numbers, plots and quotations are never animated to suggest fictitious market movement.
