@@ -49,6 +49,12 @@ On a phone or tablet, tap or swipe horizontally on a price/comparison chart to i
 
 Self-hosted OFL Oxanium, Barlow, and JetBrains Mono define the market terminal typography. No third-party font requests; the self-contained offline fallback embeds its local typefaces. Light mode uses cool olive instrument paper rather than white/lavender.
 
+### Living network instrument
+
+The decorative network now moves independently of market data or page hydration: a precessing wireframe sphere, shifting meridians, rotating calibration dial, orbiting satellite signals, and breathing field. The logo and atmospheric backdrop also move in both dark and light palettes. Animation is ornamental only; charts and financial figures remain stable until an actual data or user interaction changes them. The SVG pauses outside the viewport or when the document is hidden. Reduced-motion system settings disable decorative loops without obscuring content.
+
+The Chromium motion regression (`tests/motion-browser.cjs`) verifies the no-JavaScript initial render, advancing animation in both themes at 320/390/768/1440 pixels, offscreen pause/resume, OS reduced-motion changes and no unsolicited third-party requests.
+
 ### Security candidate: cached static document hashes + request-time nonces
 
 Six main public pages are prerendered. The production build deterministically derives exact SHA-256 hashes from their trusted generated inline scripts/styles and emits a restrictive route-specific CSP. A second build verifies executable content is byte-stable and every policy appears in the Next routes manifest. A mismatch fails the build. No unsigned inline script or unsafe-eval is allowed; styles use validated CSS classes. The exact account route and single-segment coin-detail route are request-time only, with unique cryptographic nonces and no-store responses. Unmatched nested paths continue to use the static 404 hashes, while a genuinely dynamic unknown asset gets a nonced 404. This trades sample coin-detail caching for safe handling of unknown provider IDs. Public market API caching is unchanged. The self-contained offline notice pins its exact static stylesheet hash; the worker has a separate restrictive policy. Optional legacy authentication configuration, rate limits and private account behavior remain untouched.

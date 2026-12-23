@@ -95,3 +95,18 @@
 :root[data-cv-theme="light"] :is(.secondary,.segments,.table-top form,.form-panel input,.form-panel select,.compare-controls select,.directory input,.directories input,.news-filter input,.news-filter select,.pagination button,select option){background:var(--panel);color:var(--ink);border-color:var(--line)}
 :root[data-cv-theme="light"] :is(.terminal-nav-link[aria-current],.terminal-nav-link:hover,.records tbody tr:hover){background:var(--panel2);border-color:var(--line)}
 @media(max-width:610px){:root[data-cv-theme="light"] .terminal-nav-link{background:var(--panel)}}
+
+/* Living terminal chrome, separate from financial charts and numerical data.
+   Only decorative transforms/opacity move; no animated layout or scripts. */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 16% 62%,color-mix(in srgb,var(--lime) 8%,transparent) 0%,transparent 46%),radial-gradient(ellipse at 83% 23%,color-mix(in srgb,var(--violet) 16%,transparent) 0%,transparent 44%);opacity:.6;transform:translate3d(0,0,0);animation:cv-atmosphere 12s ease-in-out infinite alternate}
+.shell{position:relative;z-index:1}
+.brand-mark{position:relative}
+.brand-mark::before{content:"";position:absolute;inset:-30%;background:linear-gradient(120deg,transparent 38%,#ffffff8a 49%,transparent 60%);transform:translateX(-100%);animation:cv-brand-sweep 5s ease-in-out infinite;pointer-events:none}
+.brand-mark .cv-brand-sigil{display:block;color:inherit;transform-origin:center;animation:cv-sigil-tilt 3.8s ease-in-out infinite alternate}
+:root[data-cv-theme="light"] body::before{opacity:.42}
+@keyframes cv-atmosphere{from{transform:translate3d(-2%,2%,0) scale(1.04);opacity:.42}to{transform:translate3d(2%,-2%,0) scale(1.12);opacity:.9}}
+@keyframes cv-brand-sweep{0%,28%{transform:translateX(-100%)}61%,100%{transform:translateX(100%)}}
+@keyframes cv-sigil-tilt{from{transform:perspective(60px) rotateY(-18deg) rotateZ(-6deg)}to{transform:perspective(60px) rotateY(18deg) rotateZ(6deg)}}
+@media(prefers-reduced-motion:reduce){body::before,.brand-mark::before,.brand-mark .cv-brand-sigil{animation:none}.brand-mark::before{display:none}}
+.brand .brand-mark .cv-brand-sigil{color:inherit}
+:root[data-cv-theme="light"] .hero-art text[data-motion-part="label"]{fill:var(--lime)}

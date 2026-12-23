@@ -46,24 +46,41 @@
   background: currentColor;
   opacity: .36;
 }
-.globe {
-  transform-origin: 52.8% 49.3%;
-  animation: drift 9s ease-in-out infinite alternate;
-  animation-play-state: paused;
+/* Geometry is drawn in document coordinates; explicit origins prevent
+   browser-specific SVG bounding-box pivots and ensure a stable instrument. */
+.bloom{stop-color:var(--violet)}
+.grid{stroke:var(--line);stroke-opacity:.72}
+.axis{stroke:var(--violet);stroke-opacity:.43}
+.dial{stroke:var(--violet)}
+.signal{stroke:var(--lime);stroke-opacity:.83}
+.satellite{fill:var(--lime)}
+.secondarySatellite{fill:var(--violet)}
+.label{fill:var(--muted)}
+.signalLabel{fill:var(--lime)}
+.globe,.outerDial,.relayRing,.meridians,.meridiansBack,.halo{
+  transform-box:view-box;transform-origin:264px 143px;
 }
-[data-orbit-active="true"] .globe { animation-play-state: running; }
-.pulse { visibility: hidden; filter: drop-shadow(0 0 4px #c4fb43); }
-[data-orbit-active="true"] .pulse { visibility: visible; }
-@keyframes drift {
-  from { transform: translateX(-4px) rotate(-2deg); opacity: .85; }
-  to { transform: translateX(4px) rotate(2deg); opacity: 1; }
-}
-@media (max-width: 390px) {
-  .statusDetail::before { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .globe { animation: none; }
-  .pulse { visibility: hidden !important; }
+.globe{animation:precession 6.4s ease-in-out infinite alternate}
+.outerDial{animation:dial-turn 19s linear infinite}
+.relayRing{animation:relay-sway 7s ease-in-out infinite alternate}
+.latitude{stroke:var(--violet);stroke-opacity:.66}
+.meridians,.meridiansBack{stroke:var(--violet);stroke-opacity:.84}
+.meridians{animation:longitude 3.2s ease-in-out infinite alternate}
+.meridiansBack{stroke-opacity:.35;animation:longitude 3.2s ease-in-out -3.2s infinite alternate}
+.halo{animation:halo-breathe 7s ease-in-out infinite alternate}
+.contactPulse{stroke:var(--lime);transform-box:fill-box;transform-origin:center;animation:contact-wave 3.2s ease-out infinite}
+@keyframes precession{from{transform:rotate(-13deg) scale(.99)}to{transform:rotate(13deg) scale(1.035)}}
+@keyframes dial-turn{to{transform:rotate(360deg)}}
+@keyframes relay-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes longitude{from{transform:scaleX(.30)}to{transform:scaleX(1)}}
+@keyframes halo-breathe{from{transform:scale(.84);opacity:.55}to{transform:scale(1);opacity:1}}
+@keyframes contact-wave{0%{transform:scale(.75);opacity:.75}90%,100%{transform:scale(2.1);opacity:0}}
+[data-orbit-active="false"] :is(.globe,.outerDial,.relayRing,.meridians,.meridiansBack,.halo,.contactPulse){animation-play-state:paused}
+@media(max-width:390px){.statusDetail::before{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .globe,.outerDial,.relayRing,.meridians,.meridiansBack,.halo,.contactPulse{animation:none}
+  .satellites{visibility:hidden}
+  .contactPulse{opacity:.45}
 }
 
 .feedActions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .85rem}

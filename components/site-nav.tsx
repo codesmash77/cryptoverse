@@ -78,7 +78,7 @@ export function SiteNav() {
     <div className="cv-navigation" data-menu-open={expanded}>
       <Link className="brand" href="/" aria-label="CryptoVerse home" prefetch={false}
         onClick={() => selectRoute(pathname === "/")}>
-        <span className="brand-mark" aria-hidden="true">⌭</span>CRYPTO<span>VERSE</span><sup>_</sup>
+        <span className="brand-mark" aria-hidden="true"><span className="cv-brand-sigil">⌭</span></span>CRYPTO<span>VERSE</span><sup>_</sup>
       </Link>
       <button ref={trigger} type="button" className="cv-menu-toggle"
         aria-expanded={expanded} aria-controls="cv-main-nav"

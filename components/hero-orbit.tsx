@@ -1,44 +1,81 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import styles from "./market-polish.module.css";
 
+// Decorative network sculpture: CSS and SVG animation starts with the HTML,
+// independent of hydration, market data, network speed and audio settings.
 export function HeroOrbit(){
   const container=useRef<HTMLDivElement>(null), svg=useRef<SVGSVGElement>(null);
-  const [active,setActive]=useState(false);
   useEffect(()=>{
     const visual=svg.current, target=container.current;
     if(!visual||!target)return;
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-    let inView=false;
+    let inView=true;
     const sync=()=>{
       const run=inView&&!document.hidden&&!reduced.matches;
+      target.dataset.orbitActive=String(run);
       if(run)visual.unpauseAnimations?.();else visual.pauseAnimations?.();
-      setActive(run);
     };
-    const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync();},{threshold:.15});
-    observer.observe(target);
+    const observer=typeof IntersectionObserver==="function"
+      ?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync();},{threshold:0})
+      :undefined;
+    observer?.observe(target);
     reduced.addEventListener("change",sync);
     document.addEventListener("visibilitychange",sync);
     sync();
-    return ()=>{observer.disconnect();reduced.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);};
+    return ()=>{observer?.disconnect();reduced.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);};
   },[]);
-  return <div className="hero-art" ref={container} data-orbit-active={active?"true":"false"} aria-hidden="true">
-        <svg ref={svg} viewBox="0 0 500 290" fill="none">
-          <defs><radialGradient id="bloom"><stop stopColor="#8470e7" stopOpacity=".4"/><stop offset="1" stopColor="#8470e7" stopOpacity="0"/></radialGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#7462ab" strokeOpacity=".23"/></pattern></defs>
-          <rect width="500" height="290" fill="url(#grid)"/><ellipse cx="265" cy="137" rx="234" ry="135" fill="url(#bloom)"/>
-          <path d="M22 141h460M264 20v248" stroke="#716397" strokeDasharray="3 5" strokeOpacity=".7"/>
-          <g className={styles.globe} stroke="#a38cf5" strokeOpacity=".72"><circle cx="264" cy="143" r="102"/><ellipse cx="264" cy="143" rx="84" ry="102"/><ellipse cx="264" cy="143" rx="48" ry="102"/><ellipse cx="264" cy="143" rx="12" ry="102"/><ellipse cx="264" cy="143" rx="100" ry="35"/><ellipse cx="264" cy="143" rx="100" ry="69"/><path d="M170 106h188M161 143h205M169 181h190"/></g>
-          <ellipse cx="264" cy="143" rx="165" ry="40" transform="rotate(-21 264 143)" stroke="#c4fb43" strokeWidth="1.3" strokeOpacity=".8"/>
-          <g transform="rotate(-21 264 143)">
-            <circle r="4" fill="#e4ff92" className={styles.pulse}><animateMotion dur="8s" begin="0s" repeatCount="indefinite" path="M429 143a165 40 0 1 1 -330 0a165 40 0 1 1 330 0"/></circle>
-            <circle r="2.5" fill="#c4fb43" opacity=".85" className={styles.pulse}><animateMotion dur="8s" begin="-2.6s" repeatCount="indefinite" path="M429 143a165 40 0 1 1 -330 0a165 40 0 1 1 330 0"/></circle>
-            <circle r="2" fill="#c4fb43" opacity=".7" className={styles.pulse}><animateMotion dur="8s" begin="-5.2s" repeatCount="indefinite" path="M429 143a165 40 0 1 1 -330 0a165 40 0 1 1 330 0"/></circle>
-          </g>
-          <ellipse cx="264" cy="143" rx="189" ry="63" transform="rotate(21 264 143)" stroke="#9b88ec" strokeDasharray="5 8" strokeOpacity=".55"/>
-          <circle cx="388" cy="79" r="5" fill="#c4fb43"/><circle cx="169" cy="190" r="3.5" fill="#c4fb43"/><path d="M388 79h57v-24M169 190H85v25" stroke="#c4fb43" strokeOpacity=".75"/>
-          <path d="M44 47v-13h13m387 0h13v13m-13 203h13v-13M57 250H44v-13" stroke="#a38cf5" strokeOpacity=".7"/>
-          <text x="31" y="235" fill="#a89bbc">INDEX / 01</text><text x="384" y="43" fill="#c4fb43">DEMO NODE</text>
-        </svg>
-        <div className="art-meta"><span>FIG. 01 &nbsp;/&nbsp; THE NETWORK</span><span>SECTOR 01 · DIGITAL ASSETS</span></div>
-      </div>;
+  return <div className="hero-art" ref={container} data-orbit="network" aria-hidden="true">
+    <svg ref={svg} viewBox="0 0 500 290" fill="none">
+      <defs>
+        <radialGradient id="bloom"><stop className={styles.bloom} stopOpacity=".34"/><stop offset="1" className={styles.bloom} stopOpacity="0"/></radialGradient>
+        <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" className={styles.grid}/></pattern>
+        <clipPath id="sphere-bound"><circle cx="264" cy="143" r="91"/></clipPath>
+      </defs>
+      <rect width="500" height="290" fill="url(#grid)"/>
+      <ellipse className={styles.halo} cx="264" cy="143" rx="210" ry="132" fill="url(#bloom)"/>
+      <path d="M22 143h456M264 20v248" className={styles.axis} strokeDasharray="3 6"/>
+      <g className={styles.outerDial} data-motion-part="dial">
+        <circle cx="264" cy="143" r="123" className={styles.grid} strokeDasharray="2 9"/>
+        <path d="M141 143a123 123 0 0 1 123-123M387 143a123 123 0 0 1-123 123" className={styles.dial} strokeWidth="1.5" strokeDasharray="40 6 12 8 25 12"/>
+        <path d="M264 17v13m0 226v13M138 143h13m226 0h13" className={styles.dial}/>
+      </g>
+      <g className={styles.globe} data-motion-part="globe">
+        <circle cx="264" cy="143" r="91" className={styles.dial} strokeWidth="1.4"/>
+        <g clipPath="url(#sphere-bound)" className={styles.latitude}>
+          <ellipse cx="264" cy="143" rx="91" ry="29"/>
+          <ellipse cx="264" cy="143" rx="91" ry="64"/>
+          <path d="M180 111h168M173 143h182M180 175h168"/>
+        </g>
+        <g className={styles.meridians} data-motion-part="meridians">
+          <ellipse cx="264" cy="143" rx="87" ry="91"/>
+          <ellipse cx="264" cy="143" rx="55" ry="91"/>
+          <ellipse cx="264" cy="143" rx="17" ry="91"/>
+        </g>
+        <g className={styles.meridiansBack}>
+          <ellipse cx="264" cy="143" rx="77" ry="91"/>
+          <ellipse cx="264" cy="143" rx="35" ry="91"/>
+        </g>
+      </g>
+      <g className={styles.relayRing}>
+        <ellipse cx="264" cy="143" rx="165" ry="42" transform="rotate(-24 264 143)" className={styles.signal} strokeWidth="1.4"/>
+        <g transform="rotate(-24 264 143)" className={styles.satellites} data-motion-part="satellites">
+          <circle r="5" className={styles.satellite}><animateMotion dur="5.4s" begin="0s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
+          <circle r="3" className={styles.satellite}><animateMotion dur="5.4s" begin="-2.7s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
+        </g>
+        <ellipse cx="264" cy="143" rx="184" ry="58" transform="rotate(24 264 143)" className={styles.dial} strokeDasharray="7 10" strokeOpacity=".62"/>
+        <g transform="rotate(24 264 143)" className={styles.satellites} data-motion-part="satellites">
+          <rect x="-2.6" y="-2.6" width="5.2" height="5.2" className={styles.secondarySatellite}><animateMotion dur="7s" begin="-1.8s" repeatCount="indefinite" path="M80 143a184 58 0 1 0 368 0a184 58 0 1 0 -368 0"/></rect>
+        </g>
+      </g>
+      <g className={styles.contact}>
+        <circle cx="410" cy="76" r="6" className={styles.contactPulse} data-motion-part="contact"/>
+        <circle cx="410" cy="76" r="3" className={styles.satellite}/>
+        <circle cx="116" cy="204" r="3.5" className={styles.satellite}/><path d="M410 76h46V55M116 204H85v25" className={styles.signal}/>
+      </g>
+      <path d="M44 47v-13h13m387 0h13v13m-13 203h13v-13M57 250H44v-13" className={styles.dial}/>
+      <text x="31" y="247" className={styles.label}>INDEX / 01</text><text x="384" y="43" className={styles.signalLabel} data-motion-part="label">DEMO NODE</text>
+    </svg>
+    <div className="art-meta"><span>FIG. 01 &nbsp;/&nbsp; THE NETWORK</span><span>SECTOR 01 · DIGITAL ASSETS</span></div>
+  </div>;
 }
