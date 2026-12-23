@@ -110,3 +110,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @media(prefers-reduced-motion:reduce){body::before,.brand-mark::before,.brand-mark .cv-brand-sigil{animation:none}.brand-mark::before{display:none}}
 .brand .brand-mark .cv-brand-sigil{color:inherit}
 :root[data-cv-theme="light"] .hero-art text[data-motion-part="label"]{fill:var(--lime)}
+
+/* Theme-matched native scrollbars; only the overflowing market tape maps
+   unmodified vertical wheel movement into its own horizontal position. */
+:root{--cv-scroll-track:#1a1b27;--cv-scroll-thumb:#82749f;--cv-scroll-hover:#c4fb43;scrollbar-color:var(--cv-scroll-thumb) var(--cv-scroll-track);scrollbar-width:thin}
+:root[data-cv-theme="light"]{--cv-scroll-track:#e2e9df;--cv-scroll-thumb:#66806c;--cv-scroll-hover:#385b14}
+:where(.market-tape-scroll,.table-wrap,textarea,select){scrollbar-color:var(--cv-scroll-thumb) var(--cv-scroll-track);scrollbar-width:thin}
+.market-tape-scroll{min-width:0;overflow-x:auto;overflow-y:hidden;justify-content:space-between;touch-action:pan-x pan-y pinch-zoom}
+.market-tape-scroll>a{flex:none}
+.market-tape-scroll:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@supports not (scrollbar-color:auto){
+ *::-webkit-scrollbar{width:10px;height:10px}
+ *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:var(--cv-scroll-track)}
+ *::-webkit-scrollbar-thumb{background:var(--cv-scroll-thumb);border:2px solid var(--cv-scroll-track);border-radius:6px}
+ *::-webkit-scrollbar-thumb:hover{background:var(--cv-scroll-hover)}
+}
