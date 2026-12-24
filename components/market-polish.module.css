@@ -77,24 +77,27 @@
 @keyframes contact-wave{0%{transform:scale(.75);opacity:.75}90%,100%{transform:scale(2.1);opacity:0}}
 [data-orbit-active="false"] :is(.globe,.outerDial,.relayRing,.meridians,.meridiansBack,.halo,.contactPulse,.orbitTrace){animation-play-state:paused}
 @media(max-width:390px){.statusDetail::before{display:none}}
-/* Reduced intensity retains visible deliberate geometry, not a static sphere. */
+/* Full relay motion; gentle preserves exact geometry and breathes in opacity. */
 .orbitTrace{stroke:var(--lime);opacity:.76;animation:orbit-travel 3.2s linear infinite}
 @keyframes orbit-travel{to{stroke-dashoffset:-80}}
-@keyframes gentle-precession{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-@keyframes gentle-longitude{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
-@keyframes gentle-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-@keyframes gentle-contact{from{transform:scale(.85);opacity:.75}to{transform:scale(1.18);opacity:.48}}
-:global(html[data-cv-motion="gentle"]) .globe{animation:gentle-precession 4.2s ease-in-out infinite alternate}
-:global(html[data-cv-motion="gentle"]) .meridians{animation:gentle-longitude 4s ease-in-out infinite alternate}
-:global(html[data-cv-motion="gentle"]) .meridiansBack{animation:gentle-longitude 4s ease-in-out -4s infinite alternate}
-:global(html[data-cv-motion="gentle"]) .relayRing{animation:gentle-sway 5s ease-in-out infinite alternate}
-:global(html[data-cv-motion="gentle"]) .outerDial{animation-duration:30s}
-:global(html[data-cv-motion="gentle"]) .orbitTrace{animation-duration:6s}
-:global(html[data-cv-motion="gentle"]) .halo{animation-duration:12s}
-:global(html[data-cv-motion="gentle"]) .contactPulse{animation:gentle-contact 4s ease-in-out infinite alternate}
-[data-orbit-active="false"] :is(.globe,.outerDial,.relayRing,.meridians,.meridiansBack,.halo,.contactPulse,.orbitTrace){animation-play-state:paused}
+.gentleSatellites{display:none}
+@keyframes gentle-glow{from{opacity:.56}to{opacity:1}}
+:global(html[data-cv-motion="gentle"]) :is(.globe,.meridians,.meridiansBack,.relayRing,.outerDial,.orbitTrace,.halo,.contactPulse,.gentleSatellites){animation:gentle-glow 4.8s ease-in-out infinite alternate;transform:none;stroke-dashoffset:0}
+:global(html[data-cv-motion="gentle"]) .satellites{display:none}
+:global(html[data-cv-motion="gentle"]) .gentleSatellites{display:block;transform:rotate(-24deg);transform-origin:264px 143px;transform-box:view-box}
+@media(prefers-reduced-motion:reduce){:global(html:not([data-cv-motion])) :is(.globe,.meridians,.meridiansBack,.relayRing,.outerDial,.orbitTrace,.halo,.contactPulse,.gentleSatellites){animation:gentle-glow 4.8s ease-in-out infinite alternate;transform:none;stroke-dashoffset:0}:global(html:not([data-cv-motion])) .satellites{display:none}:global(html:not([data-cv-motion])) .gentleSatellites{display:block;transform:rotate(-24deg);transform-origin:264px 143px;transform-box:view-box}}
+[data-orbit-active="false"] :is(.globe,.outerDial,.relayRing,.meridians,.meridiansBack,.halo,.contactPulse,.orbitTrace,.gentleSatellites){animation-play-state:paused!important}
+
 
 
 .feedActions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .85rem}
 .feedActions button{min-height:44px;max-width:100%;padding:.5rem .85rem;border:1px solid var(--line);border-radius:.45rem;color:inherit;background:transparent;font:inherit;font-weight:600;cursor:pointer}
 .feedActions button:hover,.feedActions button:focus-visible{border-color:currentColor}
+
+/* Day palette: these categorical dots were too pale on the cream surface.
+   Their text labels remain redundant and are also high-contrast. */
+:global(html[data-cv-theme="light"]) .status{--feed-dot:#1c665c}
+:global(html[data-cv-theme="light"]) .status[data-feed-state="live"]{--feed-dot:#3c6508}
+:global(html[data-cv-theme="light"]) .status[data-feed-state="delayed"]{--feed-dot:#80510d}
+:global(html[data-cv-theme="light"]) .status[data-feed-state="unavailable"]{--feed-dot:#a3253e}
+:global(html[data-cv-theme="light"]) .statusLabel{color:var(--feed-dot)}

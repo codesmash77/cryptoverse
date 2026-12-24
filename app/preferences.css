@@ -102,15 +102,27 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .shell{position:relative;z-index:1}
 .brand-mark{position:relative}
 .brand-mark::before{content:"";position:absolute;inset:-30%;background:linear-gradient(120deg,transparent 38%,#ffffff8a 49%,transparent 60%);transform:translateX(-100%);animation:cv-brand-sweep 5s ease-in-out infinite;pointer-events:none}
-.brand-mark .cv-brand-sigil{display:block;color:inherit;transform-origin:center;animation:cv-sigil-tilt 3.8s ease-in-out infinite alternate}
+.brand-mark .cv-brand-sigil{display:block;position:relative;z-index:1;width:90%;height:90%;color:inherit;transform-origin:center;animation:cv-sigil-tilt 3.8s ease-in-out infinite alternate}
+.cv-brand-sigil :is(.cv-brand-orbit,.cv-brand-core){transform-origin:20px 20px;transform-box:view-box}
+.cv-brand-sigil .cv-brand-orbit{animation:cv-brand-orbit-turn 6s linear infinite}
+.cv-brand-sigil .cv-brand-core{animation:cv-brand-core-signal 3.1s ease-in-out infinite alternate}
+.cv-brand-sigil .cv-brand-contact{animation:cv-sigil-gentle 1.8s ease-in-out infinite alternate}
+@keyframes cv-brand-orbit-turn{to{transform:rotate(360deg)}}
+@keyframes cv-brand-core-signal{from{transform:rotate(-10deg) scale(.86)}to{transform:rotate(10deg) scale(1.08)}}
+.brand-mark[data-brand-active="false"]::before,.brand-mark[data-brand-active="false"] :is(.cv-brand-sigil,.cv-brand-orbit,.cv-brand-core,.cv-brand-contact){animation-play-state:paused!important}
 :root[data-cv-theme="light"] body::before{opacity:.42}
 @keyframes cv-atmosphere{from{transform:translate3d(-2%,2%,0) scale(1.04);opacity:.42}to{transform:translate3d(2%,-2%,0) scale(1.12);opacity:.9}}
 @keyframes cv-brand-sweep{0%,28%{transform:translateX(-100%)}61%,100%{transform:translateX(100%)}}
 @keyframes cv-sigil-tilt{from{transform:perspective(60px) rotateY(-18deg) rotateZ(-6deg)}to{transform:perspective(60px) rotateY(18deg) rotateZ(6deg)}}
-@keyframes cv-sigil-gentle{from{transform:rotate(-4deg) scale(.97)}to{transform:rotate(4deg) scale(1.04)}}
-html[data-cv-motion="gentle"] .brand-mark .cv-brand-sigil{animation:cv-sigil-gentle 4s ease-in-out infinite alternate}
-html[data-cv-motion="gentle"] .brand-mark::before{animation-duration:9s}
-html[data-cv-motion="gentle"] body::before{animation-duration:22s}
+@keyframes cv-sigil-gentle{from{opacity:.69}to{opacity:1}}
+html[data-cv-motion="gentle"] .brand-mark .cv-brand-sigil{transform:none;animation:cv-sigil-gentle 3.2s ease-in-out infinite alternate}
+html[data-cv-motion="gentle"] .cv-brand-sigil :is(.cv-brand-orbit,.cv-brand-core,.cv-brand-contact){transform:none;animation:cv-brand-gentle-signal 2.8s ease-in-out infinite alternate}
+html[data-cv-motion="gentle"] .cv-brand-sigil .cv-brand-core{animation-delay:-1.4s}
+@keyframes cv-brand-gentle-signal{from{opacity:.42}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html:not([data-cv-motion]) .brand-mark .cv-brand-sigil{transform:none;animation:cv-sigil-gentle 3.2s ease-in-out infinite alternate}html:not([data-cv-motion]) .cv-brand-sigil :is(.cv-brand-orbit,.cv-brand-core,.cv-brand-contact){transform:none;animation:cv-brand-gentle-signal 2.8s ease-in-out infinite alternate}html:not([data-cv-motion]) .brand-mark::before{transform:none;animation:cv-sigil-gentle 6s ease-in-out infinite alternate}}
+html[data-cv-motion="gentle"] .brand-mark::before{transform:none;animation:cv-sigil-gentle 6s ease-in-out infinite alternate;opacity:.3}
+html[data-cv-motion="gentle"] body::before{transform:none;animation:cv-atmosphere-gentle 10s ease-in-out infinite alternate}
+@keyframes cv-atmosphere-gentle{from{opacity:.34}to{opacity:.75}}
 .brand .brand-mark .cv-brand-sigil{color:inherit}
 :root[data-cv-theme="light"] .hero-art text[data-motion-part="label"]{fill:var(--lime)}
 

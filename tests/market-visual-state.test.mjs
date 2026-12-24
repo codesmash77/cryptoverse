@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const src=p=>readFileSync(p,'utf8');
+test('empty/loading states do not render fabricated prices, and all routes retain their heading',()=>{
+ const market=src('components/market-client.tsx');assert.match(market,/\{hero\}\s*\{view==="dashboard"/);assert.match(market,/value:"—",foot:loading\?"Awaiting provider":"Not reported"/);assert.match(market,/No verified quotes yet/);assert.match(market,/\{!emphasis\?<section/);assert.match(market,/Last verified snapshot; refresh unavailable/);assert.match(market,/Synthetic prices and charts · Not market quotes/);assert.match(src('components/ui.tsx'),/aria-busy=\{pending\}/);
+});
+test('mobile chart exposes truthful current axis and latest/selected values in HTML; pointer mapping unchanged',()=>{
+ const chart=src('components/chart.tsx'),css=src('app/style.css');assert.match(chart,/aria-describedby=\{axisId\}/);assert.match(chart,/UTC span/);assert.match(chart,/Latest provider observation/);assert.match(chart,/Latest illustrative observation/);assert.match(chart,/Selected observation/);assert.match(chart,/e\.clientX-rect\.left\)\/rect\.width\*733/);assert.match(chart,/dx<=dy\*1\.2/);assert.match(css,/\.cv-chart-svg-label\{display:none\}/);assert.match(css,/\.chart-axis-summary\{position:static/);
+});
+test('gentle decorative motion is opacity-only, fixed satellites visible, full geometry can pause offscreen',()=>{
+ const orbit=src('components/hero-orbit.tsx'),css=src('components/market-polish.module.css');assert.match(orbit,/if\(run&&!gentle\)visual\.unpauseAnimations\?\.\(\);else visual\.pauseAnimations/);assert.match(orbit,/data-motion-part="fixed-satellites"/);assert.match(css,/@keyframes gentle-glow\{from\{opacity:\.56\}to\{opacity:1\}\}/);assert.match(css,/animation-play-state:paused!important/);assert.match(src('app/preferences.css'),/@keyframes cv-sigil-gentle\{from\{opacity:\.69\}to\{opacity:1\}\}/);assert.match(src('app/footer.css'),/data-footer-motion-active="false"/);
+});
+
+test('mounted brand is an original layered SVG animated without hover, independent of hero; gentle is nonspatial',()=>{const nav=src('components/site-nav.tsx'),c=src('app/preferences.css');assert.match(nav,/<svg className="cv-brand-sigil" viewBox="0 0 40 40"/);for(const layer of ['orbit','core','contact'])assert(nav.includes(`data-logo-layer="${layer}"`));assert.doesNotMatch(nav,/<span className="cv-brand-sigil">⌭/);assert.match(c,/animation:cv-brand-orbit-turn 6s linear infinite/);assert.match(c,/animation:cv-brand-core-signal 3\.1s ease-in-out infinite alternate/);assert.match(c,/@keyframes cv-brand-gentle-signal\{from\{opacity:\.42\}to\{opacity:1\}\}/);assert.match(c,/data-brand-active="false"/);});

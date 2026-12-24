@@ -22,7 +22,7 @@ const part=name=>`[data-motion-part="${name}"]`;
    const sample=page.getByRole('button',{name:'View sample market',exact:true});if(await sample.count())await sample.click();
    const read=()=>page.evaluate(()=>{
     const el=name=>document.querySelector('[data-motion-part="'+name+'"]');
-    return{globe:getComputedStyle(el('globe')).transform,meridians:getComputedStyle(el('meridians')).transform,dial:getComputedStyle(el('dial')).transform,sigil:getComputedStyle(document.querySelector('.cv-brand-sigil')).transform,ambient:getComputedStyle(document.body,'::before').transform,satellite:el('satellites').querySelector('circle').getCTM().e,overflow:document.documentElement.scrollWidth>innerWidth};
+    return{globe:getComputedStyle(el('globe')).transform,meridians:getComputedStyle(el('meridians')).transform,dial:getComputedStyle(el('dial')).transform,sigil:getComputedStyle(document.querySelector('.cv-brand-sigil')).transform,ambient:getComputedStyle(document.body,'::before').transform,satellite:el('satellites').querySelector('circle').getCTM()?.e??null,globeOpacity:getComputedStyle(el('globe')).opacity,meridiansOpacity:getComputedStyle(el('meridians')).opacity,dialOpacity:getComputedStyle(el('dial')).opacity,sigilOpacity:getComputedStyle(document.querySelector('.cv-brand-sigil')).opacity,ambientOpacity:getComputedStyle(document.body,'::before').opacity,fixedOpacity:getComputedStyle(el('fixed-satellites')).opacity,overflow:document.documentElement.scrollWidth>innerWidth};
    });
    for(const theme of ['dark','light']){
     const current=await page.locator('html').getAttribute('data-cv-theme');
@@ -47,8 +47,9 @@ const part=name=>`[data-motion-part="${name}"]`;
    await page.waitForFunction(()=>document.documentElement.dataset.cvMotion==='gentle'&&document.querySelector('[data-orbit="network"]').dataset.orbitActive==='true');
    await page.waitForFunction(()=>document.querySelector('[data-motion-part=globe]').getAnimations()[0]?.currentTime>400);
    const c=await read();await page.waitForTimeout(1100);const d=await read();
-   for(const key of ['globe','meridians','dial','sigil','satellite'])assert.notEqual(c[key],d[key],'gentle motion '+key);
-   assert.equal(await page.locator(part('satellites')).first().evaluate(e=>getComputedStyle(e).visibility),'visible');
+   for(const key of ['globe','meridians','dial','sigil','ambient','satellite'])assert.equal(c[key],d[key],'gentle fixed geometry '+key);
+   for(const key of ['globeOpacity','meridiansOpacity','dialOpacity','sigilOpacity','ambientOpacity','fixedOpacity'])assert.notEqual(c[key],d[key],'gentle nonspatial pulse '+key);
+   assert.equal(await page.locator(part('satellites')).first().evaluate(e=>getComputedStyle(e).display),'none');assert.notEqual(await page.locator(part('fixed-satellites')).evaluate(e=>getComputedStyle(e).display),'none');assert.equal(await page.locator('[data-orbit=network] svg').evaluate(e=>e.animationsPaused()),true);
    if([390,1440].includes(width)){
     const cdp=await context.newCDPSession(page);
     const frame=async(i)=>{const {data}=await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true});require('node:fs').writeFileSync('/tmp/cv-editorial-'+width+'-gentle-'+i+'.png',Buffer.from(data,'base64'));};

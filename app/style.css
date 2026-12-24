@@ -119,3 +119,20 @@ body{font-family:var(--body-font);background:radial-gradient(ellipse at 78% 0%,v
 .coin-66d8fb{--coin:#66d8fb}
 .coin-ff9cab{--coin:#ff9cab}
 .coin-8be5bc{--coin:#8be5bc}
+
+/* Market desk: compact, predictable first paint; real quote states keep their
+   semantic labels rather than placeholders that could be read as prices. */
+.hero{min-height:0;grid-template-columns:minmax(0,1fr) minmax(135px,.37fr);gap:1rem;padding:1rem 0 .9rem;align-items:center}
+.hero h1{font-size:clamp(2.45rem,4.5vw,4.25rem);line-height:1.04;margin:.36rem 0 .5rem;letter-spacing:-.045em}
+.hero-copy p{max-width:70ch;margin:.2rem 0 .65rem;font-size:1rem;line-height:1.4}
+.hero-art{min-width:0;max-width:310px;justify-self:end;width:100%}
+.hero-art svg{display:block;width:100%;height:auto}
+.hero-actions{margin-top:.6rem;gap:.5rem;flex-wrap:wrap}.hero-actions .button{min-height:44px;padding:.5rem .7rem}
+.metrics{margin:.7rem 0 .8rem;gap:.55rem}.metrics .metric{padding:.7rem .8rem;min-height:86px}.metric>strong{overflow-wrap:anywhere;line-height:1.12}.metric[data-value-unavailable=true]>strong{color:var(--muted)}.metrics[data-metrics-pending=true] .metric{box-shadow:none}.metrics[data-metrics-pending=true] .metric>strong{font-family:var(--mono);font-size:1.45rem}
+.tape-pending{min-height:43px}.tape-pending>span:last-child{padding:.35rem .15rem;color:var(--muted);font:500 .76rem/1.35 var(--mono)}
+.quote-empty{padding:1rem 1.1rem;min-height:112px;margin-bottom:1rem}.quote-empty p{color:var(--muted);font-size:.94rem;line-height:1.45;margin:.45rem 0 .15rem;max-width:70ch}.quote-empty h2{margin:.25rem 0;font-size:1.25rem}
+.chart-axis-summary{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.chart-readout{display:flex;flex-wrap:wrap;gap:.25rem .7rem;align-items:baseline;min-height:38px;padding:.45rem .55rem;background:var(--panel2);border:1px solid var(--line);border-radius:.3rem;font-size:.84rem;line-height:1.4;overflow-wrap:anywhere}.chart-readout>span{flex-basis:100%;color:var(--muted)}.chart-readout strong{font-size:.91rem;overflow-wrap:anywhere}
+.analyzer .compare-controls{gap:.7rem}.analyzer .compare-controls select{min-height:44px;max-width:100%;font-size:.95rem}.analyzer .chart-source{font-size:.77rem;line-height:1.35}.analyzer .footnote{font-size:.88rem;line-height:1.4}
+@media(max-width:740px){.hero{grid-template-columns:minmax(0,1fr) minmax(80px,.26fr);gap:.55rem;padding:.75rem 0 .65rem}.hero h1{font-size:clamp(1.85rem,6.4vw,3.1rem);line-height:1.06}.hero-copy p{font-size:.93rem}.hero-art{max-width:135px}.hero-actions .button{font-size:.79rem;padding:.45rem .55rem}.hero-actions{gap:.36rem}.hero-art .art-meta{display:none}.metrics{gap:.4rem}.metrics .metric{padding:.62rem .65rem;min-height:88px}.chart-panel,.analyzer{padding:.8rem}.chart-axis-summary{position:static;width:auto;height:auto;padding:.4rem 0;margin:0;overflow:visible;clip:auto;white-space:normal;display:grid;gap:.25rem;color:var(--muted);font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}.chart-axis-summary b{color:var(--ink);font-weight:600}.plot svg.cv-chart-touch{height:168px;width:100%;display:block}.cv-chart-svg-label{display:none}.chart-touch-hint{font-size:.83rem;line-height:1.4}.chart-readout{font-size:.84rem}.chart-readout strong{font-size:.94rem}.analyzer .compare-controls>div:first-child{width:100%;min-width:0}.analyzer .segments button{min-height:44px}.hero-art{opacity:.82}}
+@media(max-width:380px){.hero{grid-template-columns:minmax(0,1fr) 74px}.hero h1{font-size:1.78rem}.hero-copy .eyebrow{font-size:.61rem}.hero-actions .button{font-size:.74rem;min-height:44px}.hero-art{max-width:90px}.metrics .metric{padding:.55rem}.chart-readout{padding:.38rem .45rem}.chart-axis-summary{font-size:.82rem}}

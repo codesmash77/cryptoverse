@@ -14,12 +14,10 @@ export function HeroOrbit(){
     const sync=()=>{
       const run=inView&&!document.hidden;
       const gentle=document.documentElement.dataset.cvMotion==="gentle";
-      for(const node of visual.querySelectorAll("animateMotion")){
-        const next=node.getAttribute(gentle?"data-gentle-dur":"data-full-dur");
-        if(next&&node.getAttribute("dur")!==next)node.setAttribute("dur",next);
-      }
       target.dataset.orbitActive=String(run);
-      if(run)visual.unpauseAnimations?.();else visual.pauseAnimations?.();
+      // SMIL translates relay nodes. Gentle mode uses separately drawn fixed
+      // points pulsing in opacity; offscreen/hidden pauses both animation kinds.
+      if(run&&!gentle)visual.unpauseAnimations?.();else visual.pauseAnimations?.();
     };
     const observer=typeof IntersectionObserver==="function"
       ?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync();},{threshold:0})
@@ -72,6 +70,7 @@ export function HeroOrbit(){
           <circle r="6" className={styles.satellite}><animateMotion dur="5.4s" data-full-dur="5.4s" data-gentle-dur="10.8s" begin="0s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
           <circle r="4" className={styles.satellite}><animateMotion dur="5.4s" data-full-dur="5.4s" data-gentle-dur="10.8s" begin="-2.7s" repeatCount="indefinite" path="M429 143a165 42 0 1 1 -330 0a165 42 0 1 1 330 0"/></circle>
         </g>
+        <g className={styles.gentleSatellites} data-motion-part="fixed-satellites" transform="rotate(-24 264 143)"><circle cx="429" cy="143" r="6" className={styles.satellite}/><circle cx="99" cy="143" r="4" className={styles.satellite}/></g>
         <ellipse cx="264" cy="143" rx="184" ry="58" transform="rotate(24 264 143)" className={styles.dial} strokeDasharray="7 10" strokeOpacity=".62"/>
         <g transform="rotate(24 264 143)" className={styles.satellites} data-motion-part="satellites">
           <rect x="-2.6" y="-2.6" width="5.2" height="5.2" className={styles.secondarySatellite}><animateMotion dur="7s" data-full-dur="7s" data-gentle-dur="14s" begin="-1.8s" repeatCount="indefinite" path="M80 143a184 58 0 1 0 368 0a184 58 0 1 0 -368 0"/></rect>

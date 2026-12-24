@@ -1,6 +1,6 @@
 // Deliberately cache one public, self-contained HTML document and nothing else.
 const CACHE_PREFIX = "cryptoverse-offline-";
-const VERSION = "3751007fb21b3d4b";
+const VERSION = "c45e65682a7536fb";
 const CACHE = CACHE_PREFIX + VERSION;
 const FALLBACK = "/offline.html";
 const publicRoutes = new Set(["/", "/cryptocurrencies", "/pricetracker", "/cryptoanalyzer", "/returnscalc", "/news"]);

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PWA_BUILD } from "../lib/pwa-release";
+import { updatePresentation } from "../lib/update-presentation";
 import {AUTO_CHECK_MS,AUTO_IDLE_MS,automaticReloadAllowed,autoAttemptRecord,publishedWorkerVersion,publishedPageVersion,publicUpdatePath,verifiedUpdateTarget} from "../lib/auto-update";
 const code = /^[a-f0-9]{16}$/;
 const AUTO_KEY="cv-auto-refresh-v1";
@@ -152,7 +153,8 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
       if(!target||!safe(true)||await publishedRouteVersion(pathname)!==target||!safe(true)||location.pathname.replace(/\/$/,"")!==pathname.replace(/\/$/,"")){setStatus("The published page or current work is not ready for safe refresh. Check again.");return;}window.location.reload();}
     finally{busy.current=false;}
   }
-  return <details className="cv-update"><summary>App updates</summary><section aria-label="CryptoVerse updates">
+  const indicator=updatePresentation({offline,checking,available,reloadReady,changed,status});
+  return <details className="cv-update" onKeyDown={event=>{if(event.key!=="Escape"||dialog.current?.open||!event.currentTarget.open)return;event.preventDefault();event.stopPropagation();event.currentTarget.open=false;event.currentTarget.querySelector("summary")?.focus({preventScroll:true});}}><summary aria-label={"App updates: "+indicator.label} title={offline?"Offline. Nothing has been cleared.":status}><span>App updates</span><span className="cv-update-indicator" data-tone={indicator.tone} aria-live="polite">{indicator.label}</span></summary><section aria-label="CryptoVerse updates">
     <div className="cv-update-build"><span>App build <code data-app-build={PWA_BUILD}>{PWA_BUILD.slice(0,8)}</code></span><span>Offline worker <code data-worker-build={active??""}>{active?.slice(0,8)??"Not reported"}</code></span>{waiting&&<span>Pending <code>{waiting.slice(0,8)}</code></span>}</div>
     <p role="status">{offline?"You’re offline. Nothing has been cleared.":status}</p><div className="cv-update-actions"><button type="button" className="cv-pwa-button" disabled={checking||offline} onClick={check}>Check for updates</button>{available&&waiting&&waiting!==PWA_BUILD&&<button ref={trigger} type="button" className="cv-pwa-button" disabled={checking||offline} onClick={showInstall}>Install update</button>}{reloadReady&&<button type="button" className="cv-pwa-button" disabled={offline||changed} onClick={()=>void reload()}>Reload</button>}</div>
     {changed&&<div><p>Current inputs stay open. Automatic refresh waits until you leave this work, restore its original values, or explicitly finish.</p><button type="button" className="cv-pwa-button" onClick={()=>{if(!window.confirm("Finished with the current inputs and selections? A later verified refresh will discard them. Copy anything you want to keep first."))return;baselines.current.clear();sticky.current=false;dirty.current=false;setChanged(false);lastInteraction.current=Date.now();setStatus("Current work marked finished. Automatic refresh will resume when idle.");}}>Finish current work</button></div>}

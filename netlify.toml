@@ -28,6 +28,24 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
 
+
+# Netlify pretty URLs expose the same static fallback at this exact alias.
+[[headers]]
+  for = "/offline"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; style-src 'sha256-ZJ102+EomQTfGFQWKJUUHXGcY0nB3ZaCo+i/ZkIxPRM='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+
+# Historical CRA worker only retires its own obsolete cache and registration.
+[[headers]]
+  for = "/service-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; connect-src 'none'"
+
 # Candidate-only contexts; production master and its environment are unchanged.
 [context.branch-deploy.environment]
   CRYPTO_DATA_MODE = "sample"

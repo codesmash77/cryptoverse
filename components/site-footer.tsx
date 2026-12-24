@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {MotionControl} from "./motion-control";
-import { type ReactNode, useId, useRef } from "react";
+import { type ReactNode, useId, useRef, useEffect } from "react";
 
 const coinlore = "https://www.coinlore.com/cryptocurrency-data-api";
 const creator = "https://github.com/codesmash77";
@@ -62,7 +62,9 @@ function Terms() {
 }
 
 export function SiteFooter() {
-  return <footer className="site-footer cv-footer">
+  const footer=useRef<HTMLElement>(null);
+  useEffect(()=>{const target=footer.current;if(!target)return;let visible=true;const sync=()=>target.dataset.footerMotionActive=String(visible&&!document.hidden);const observer=typeof IntersectionObserver==="function"?new IntersectionObserver(([item])=>{visible=item.isIntersecting;sync();}):null;observer?.observe(target);document.addEventListener("visibilitychange",sync);sync();return()=>{observer?.disconnect();document.removeEventListener("visibilitychange",sync);};},[]);
+  return <footer ref={footer} className="site-footer cv-footer">
     <div className="cv-footer-frame">
       <svg viewBox="0 0 560 240" preserveAspectRatio="xMaxYMid slice" className="cv-footer-circuit" fill="none" aria-hidden="true">
         <path d="M560 14H418l-62 62H240m320 28H450l-58 58H280m280 31H456l-31 31H337M560 48h-90l-73 73h-75l-26 26h-86M560 78h-70l-30 30h-28l-73 73H196" />

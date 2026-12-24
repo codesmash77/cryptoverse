@@ -48,12 +48,9 @@ export function LiveFeed({view,hero}:{view:"dashboard"|"directory"|"tracker";her
       <button type="button" data-cv-auto-safe="true" onClick={()=>setDemo(!demo)}>{demo?"Back to provider":"View sample market"}</button>
       {!demo&&!loading&&<button type="button" data-cv-auto-safe="true" onClick={retry}>Refresh quotes</button>}
     </div>
-    {view==="dashboard"&&active.length===0&&hero}
-    {!emphasis?null:<>
-
-    {view==="dashboard"&&<Tape assets={active}/>}
     {hero}
-    {view==="dashboard"&&<Stats items={[
+    {view==="dashboard"&&(emphasis?<Tape assets={active}/>:<div className="tape tape-pending" aria-label="Market tape"><span className="tape-name">MARKET TAPE</span><span>{loading?"Awaiting provider quotes":"Provider quotes unavailable"}</span></div>)}
+    {view==="dashboard"&&<Stats pending={!emphasis&&loading} items={emphasis?[
       {label:statsReady&&!demo?"Total market cap":"Tracked market cap",value:fallbackUsd(global?.cap??total),foot:demo?"Sample snapshot":statsReady?globalSource:provider?"Tracked provider assets":"Sample snapshot"},
       {label:"24h market volume",value:fallbackUsd(global?.volume??volume),foot:demo?"Sample snapshot":statsReady?globalSource:provider?"Tracked provider assets":"Sample snapshot"},
       {label:"BTC dominance",value:dominance===null?"Unavailable":dominance.toFixed(1)+"%",foot:demo?"Share of the synthetic universe":statsReady?globalSource:provider?"Share of tracked provider assets":"Sample tracked market"},
@@ -61,7 +58,8 @@ export function LiveFeed({view,hero}:{view:"dashboard"|"directory"|"tracker";her
       {label:"Total cryptocurrencies",value:fmtInt(global?.cryptocurrencies),foot:demo?"Synthetic assets":statsReady?globalSource:"Live global count unavailable"},
       {label:"Active exchanges",value:fmtInt(global?.exchanges),foot:demo?"Synthetic exchanges":(global?.exchanges==null?"Provider count unavailable":data?.source)},
       {label:"Total markets",value:fmtInt(global?.marketPairs),foot:demo?"Synthetic trading pairs":(global?.marketPairs==null?"Provider count unavailable":data?.source)},
-    ]}/>}
+    ]:["Market cap","24h market volume","BTC dominance","Market breadth","Total cryptocurrencies","Active exchanges","Total markets"].map(label=>({label,value:"—",foot:loading?"Awaiting provider":"Not reported"}))}/>}
+    {!emphasis?<section className="panel quote-empty" aria-label="Market data availability"><span className="eyebrow">// MARKET DATA</span><h2>{loading?"Connecting to the market":"No verified quotes yet"}</h2><p>{loading?"The market registry and chart will appear after a valid provider snapshot arrives.":"Refresh the connection or choose the explicitly labeled sample market. No unavailable price is treated as zero."}</p></section>:<>
     {view==="dashboard"?<div className="dashboard-grid"><Chart key={emphasis.id+"-"+provider} asset={emphasis} live={provider}/><section className="panel movers" aria-labelledby="mover-title"><div className="panel-top"><div><span className="eyebrow">// 24H MOVEMENT</span><h2 id="mover-title">Market movers</h2></div><span aria-hidden="true" className="signal">◎</span></div><ul>{moves.map(a=><li key={a.id}><CoinLink asset={a}/><Change value={a.change}/></li>)}</ul><Link className="text-link" href="/cryptocurrencies">View asset registry <span>↗</span></Link></section></div>:view==="tracker"?<div className="stack"><Chart key={emphasis.id+"-"+provider} asset={emphasis} live={provider}/></div>:null}
     <AssetTable assets={active} limit={view==="dashboard"?8:undefined}/>
     </>}

@@ -34,6 +34,8 @@ export function SiteNav() {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const brandMark=useRef<HTMLSpanElement>(null);
+  useEffect(()=>{const mark=brandMark.current;if(!mark)return;let visible=true;const sync=()=>{mark.dataset.brandActive=String(visible&&!document.hidden);};const observer=typeof IntersectionObserver==="function"?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}):null;observer?.observe(mark);document.addEventListener("visibilitychange",sync);sync();return()=>{observer?.disconnect();document.removeEventListener("visibilitychange",sync);};},[]);
   const expanded = openPath !== null && openPath === pathname;
   const active = destinations.find(({ href }) => pathname === href
     || (href === "/cryptocurrencies" && isCoinDetailPath(pathname)));
@@ -78,7 +80,7 @@ export function SiteNav() {
     <div className="cv-navigation" data-menu-open={expanded}>
       <Link className="brand" href="/" aria-label="CryptoVerse home" prefetch={false}
         onClick={() => selectRoute(pathname === "/")}>
-        <span className="brand-mark" aria-hidden="true"><span className="cv-brand-sigil">⌭</span></span>CRYPTO<span>VERSE</span><sup>_</sup>
+        <span className="brand-mark" ref={brandMark} aria-hidden="true"><svg className="cv-brand-sigil" viewBox="0 0 40 40" fill="none" focusable="false" aria-hidden="true"><g className="cv-brand-orbit" data-logo-layer="orbit" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M9 11 20 5l11 6M35 16v9l-5 4M23 35l-11-6-5-9"/><path d="M6 14v3M14 33l-3-2" strokeWidth="1.5"/><circle cx="31" cy="11" r="2.65" fill="currentColor" stroke="none"/></g><g className="cv-brand-core" data-logo-layer="core" stroke="currentColor" strokeLinejoin="round"><path d="M20 11 28 16v8l-8 5-8-5v-8z" strokeWidth="2.2"/><path d="m20 16 4 4-4 4-4-4z" fill="currentColor" stroke="none"/></g><circle className="cv-brand-contact" data-logo-layer="contact" cx="7" cy="26" r="1.8" fill="currentColor"/></svg></span>CRYPTO<span>VERSE</span><sup>_</sup>
       </Link>
       <button ref={trigger} type="button" className="cv-menu-toggle"
         aria-expanded={expanded} aria-controls="cv-main-nav"

@@ -16,7 +16,7 @@ export function Sparkline({asset}: {asset:Asset}) {
 
 type Line = { label:string; values:Point[] };
 export function Plot({lines, range, indexed=false, historical=false}: {lines:Line[];range:Range;indexed?:boolean;historical?:boolean}) {
-  const gradient=useId();
+  const gradient=useId(),axisId=useId();
   const [selected,setSelected]=useState<number|null>(null);
   const touch=useRef<{id:number;x:number;y:number;mode:"pending"|"horizontal"|"vertical"}|null>(null);
   const values=lines.flatMap(l=>l.values.map(v=>v.price));
@@ -54,18 +54,19 @@ export function Plot({lines, range, indexed=false, historical=false}: {lines:Lin
     if(g.mode==="horizontal"||Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)selectPoint(e);
   }
   return <div className="plot" data-chart-inspecting={selected!==null}>
-    <svg className="cv-chart-touch" viewBox="0 0 733 235" role="img" tabIndex={0} aria-label={(historical?"Historical ":"Simulated ")+range+" "+(indexed?"rebased comparison":"price chart")+". Tap or swipe horizontally to read values, or use arrow keys."} onKeyDown={onKey}
+    <svg className="cv-chart-touch" viewBox="0 0 733 235" preserveAspectRatio="none" role="img" tabIndex={0} aria-describedby={axisId} aria-label={(historical?"Historical ":"Simulated ")+range+" "+(indexed?"rebased comparison":"price chart")+". Tap or swipe horizontally to read values, or use arrow keys."} onKeyDown={onKey}
       onPointerDown={startTouch} onPointerMove={movePointer} onPointerUp={finishTouch} onPointerCancel={()=>{touch.current=null;}}
       onPointerLeave={e=>{if(e.pointerType!=="touch")setSelected(null);}} >
       <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor={palette[0]} stopOpacity=".26"/><stop offset="1" stopColor={palette[0]} stopOpacity="0"/></linearGradient></defs>
-      {[0,1,2,3,4].map(i=>{const p=max-i*(max-min)/4;return <g key={i}><line x1={x0} x2={x1} y1={y(p)} y2={y(p)} className="chart-grid"/><text x={2} y={y(p)+4}>{fmt(p)}</text></g>;})}
-      {[0,1,2,3,4,5].map(i=>{const j=Math.round(i/5*(leader.length-1));return <g key={i}><line x1={x(leader[j].timestamp)} x2={x(leader[j].timestamp)} y1={y0} y2={y1} className="chart-grid chart-vertical"/><text x={x(leader[j].timestamp)} y={224} textAnchor={i===0?"start":i===5?"end":"middle"}>{(range==="24H"||range==="3H"?hours:months).format(leader[j].timestamp)}</text></g>;})}
+      {[0,1,2,3,4].map(i=>{const p=max-i*(max-min)/4;return <g key={i}><line x1={x0} x2={x1} y1={y(p)} y2={y(p)} className="chart-grid"/><text className="cv-chart-svg-label" x={2} y={y(p)+4}>{fmt(p)}</text></g>;})}
+      {[0,1,2,3,4,5].map(i=>{const j=Math.round(i/5*(leader.length-1));return <g key={i}><line x1={x(leader[j].timestamp)} x2={x(leader[j].timestamp)} y1={y0} y2={y1} className="chart-grid chart-vertical"/><text className="cv-chart-svg-label" x={x(leader[j].timestamp)} y={224} textAnchor={i===0?"start":i===5?"end":"middle"}>{(range==="24H"||range==="3H"?hours:months).format(leader[j].timestamp)}</text></g>;})}
       {lines.map((l,i)=>{const points=l.values.map(p=>x(p.timestamp).toFixed(2)+","+y(p.price).toFixed(2)).join(" ");return <g key={l.label}>{i===0&&!indexed&&<polygon points={x0+","+y1+" "+points+" "+x1+","+y1} fill={"url(#"+gradient+")"}/>}<polyline points={points} fill="none" stroke={palette[i]} strokeWidth="2.35" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/></g>;})}
       {selected!==null&&<line x1={x(selectedTime)} x2={x(selectedTime)} y1={y0} y2={y1} className="chart-cross"/>}
       {lines.map((l,i)=>{const j=closest(l.values,selectedTime);return <circle key={l.label} cx={x(l.values[j].timestamp)} cy={y(l.values[j].price)} r="4.25" fill={palette[i]} stroke="#12121a" strokeWidth="1.4"/>;})}
     </svg>
+    <div className="chart-axis-summary" id={axisId}><span><b>{indexed?"Index scale":"USD scale"}</b> {fmt(min)} – {fmt(max)}</span><span><b>UTC span</b> {months.format(earliest)} {hours.format(earliest)} – {months.format(latest)} {hours.format(latest)}</span></div>
     <p className="chart-touch-hint">Tap or swipe across the chart to inspect a point. Swipe vertically to scroll.</p>
-    <div className="chart-readout" role="status">{selected===null?<span>{historical?"Historical provider observations · UTC":"Illustrative price history · UTC"}</span>:<><span>{months.format(leader[ix].timestamp)} · {hours.format(leader[ix].timestamp)} UTC</span>{lines.map(l=><strong key={l.label}>{l.label} {indexed?l.values[closest(l.values,selectedTime)].price.toFixed(2):usd(l.values[closest(l.values,selectedTime)].price)}</strong>)}</>}</div>
+    <div className="chart-readout" role="status"><span>{selected===null?(historical?"Latest provider observation":"Latest illustrative observation"):"Selected observation"} · {months.format(selectedTime)} {hours.format(selectedTime)} UTC</span>{lines.map(l=><strong key={l.label}>{l.label} {indexed?l.values[closest(l.values,selectedTime)].price.toFixed(2):usd(l.values[closest(l.values,selectedTime)].price)}</strong>)}</div>
   </div>;
 }
 export function Chart({asset,live=false}: {asset:Asset;live?:boolean}) {
