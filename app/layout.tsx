@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { PWA_BUILD } from "../lib/pwa-release";
 import { themeBoot } from "../lib/theme-bootstrap";
 import { QuickNav } from "../components/quick-nav";
 import { SiteNav } from "../components/site-nav";
@@ -27,7 +28,7 @@ export const viewport: Viewport = { themeColor: "#0c101a", colorScheme: "dark li
 
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBoot }}/></head><body>
+  return <html lang="en" suppressHydrationWarning><head><meta name="cv-build" content={PWA_BUILD}/><script dangerouslySetInnerHTML={{ __html: themeBoot }}/></head><body>
     <a className="skip" href="#main-content">Skip to content</a>
     <div className="shell">
       <header className="nav"><SiteNav/></header>

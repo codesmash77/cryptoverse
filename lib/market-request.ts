@@ -1,3 +1,4 @@
+import {snapshotCanDisplay} from "./quote-state.ts";
 // The public endpoint has no account state. Keep the accepted request shapes
 // explicit so unknown fields never silently alter a quote or a UTC date.
 const REQUEST_KINDS=["snapshot","detail","news","history","returns","directory"] as const;
@@ -28,7 +29,7 @@ export function snapshotEdgeCache(publicCoinLore:boolean,kind:MarketKind,result:
   if(!publicCoinLore||kind!=="snapshot"||!result||typeof result!=="object")return null;
   const r=result as Record<string,unknown>;
   // Keep error, synthetic, delayed or partial snapshots out of shared caches.
-  return r.source==="CoinLore"&&r.mode==="Live"&&typeof r.stamp==="number"&&
+  return snapshotCanDisplay(r)&&r.sample!==true&&r.source==="CoinLore"&&r.mode==="Live"&&typeof r.stamp==="number"&&
     now-r.stamp>=-30_000&&now-r.stamp<7*60_000&&Array.isArray(r.assets)&&r.assets.length===100&&
     !!r.global?"public, durable, max-age=45":null;
 }

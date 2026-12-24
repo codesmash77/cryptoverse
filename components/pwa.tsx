@@ -15,6 +15,7 @@ export function Pwa() {
   const [showHelp, setShowHelp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [retryNote,setRetryNote]=useState("");
   const [ios, setIos] = useState(false);
   const [registration,setRegistration] = useState<ServiceWorkerRegistration|null>(null);
 
@@ -78,7 +79,7 @@ export function Pwa() {
       {offline && <section className="cv-offline-notice" role="status">
         <strong>CryptoVerse is offline.</strong>
         <span>Connect to the internet to view market data.</span>
-        <button className="cv-pwa-button" type="button" onClick={() => window.location.reload()}>Retry</button>
+        <button className="cv-pwa-button" type="button" onClick={()=>{if(navigator.onLine){window.dispatchEvent(new Event("online"));setOffline(false);}else setRetryNote("Still offline. Reconnect and your current work stays open.");}}>Retry connection</button>{retryNote&&<small>{retryNote}</small>}
       </section>}
       {supported && process.env.NODE_ENV === "production" && <UpdateControls registration={registration} offline={offline}/>}
       {supported && !standalone && !offline && process.env.NODE_ENV === "production" && <div className="cv-pwa">

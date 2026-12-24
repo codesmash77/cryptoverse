@@ -32,3 +32,13 @@ test("publisher RSS extracts metadata, filters categories, drops unsafe or unrel
  assert.equal(parseDetail({id:"btc-bitcoin",description:"plain",links:{website:[url,"javascript:alert(1)"]}}).references.length,1);
  assert.equal(parsePairs([{pair:"BTC/USD",exchange_name:"Example",market_url:"javascript:alert(1)"}])[0].url,null);
 });
+
+import {utcDateMs,dayKey as safeDayKey,parseHistory as checkedHistory,parsePairs as checkedPairs,parseTickers as checkedTickers} from '../lib/provider-model.ts';
+test('rejects out-of-range time, rollover dates and ambiguous timezone strings; exact UTC day stays valid',()=>{
+ assert.equal(utcDateMs('2026-02-30'),null);assert.equal(utcDateMs('2026-12-12T12:00:00'),null);assert.equal(utcDateMs('2026-12-12T12:00:00Z'),Date.UTC(2026,11,12,12));assert.equal(safeDayKey(9e17),'');
+ assert.deepEqual(checkedHistory([{timestamp:9e16,price:1},{timestamp:'2026-02-30',price:2},{timestamp:'2026-12-12',price:3}]),[{timestamp:Date.UTC(2026,11,12),price:3}]);
+});
+test('negative provider amount and nonpositive pair price remain unavailable, never zero or genuine negative quote',()=>{
+ const pair=checkedPairs([{pair:'X/USD',exchange_name:'Fixture',quotes:{USD:{price:-.01,volume_24h:-1}}}])[0];assert.equal(pair.price,null);assert.equal(pair.volume,null);
+ const row={id:'btc-bitcoin',name:'Bitcoin',symbol:'BTC',rank:1.5,quotes:{USD:{price:1}}};assert.equal(checkedTickers([row]).length,0);const a=checkedTickers([{...row,rank:1,circulating_supply:-7,total_supply:-1}])[0];assert.equal(a.circulatingSupply,null);assert.equal(a.totalSupply,null);
+});

@@ -5,7 +5,7 @@ import { useMarketRequest } from "./use-market";
 
 type PricePair={entry:number|null;exit:number|null;issue:string|null;source?:string;sample?:boolean};
 export function DateReturns(){
-  const {data}=useMarketRequest<{assets:Asset[];sample?:boolean}>("snapshot"),coins=data?.assets.length?data.assets:assets;
+  const {data,error:directoryError}=useMarketRequest<{assets:Asset[];sample?:boolean}>("snapshot"),coins=data?.assets.length?data.assets:assets;
   const [asset,setAsset]=useState("bitcoin"),[buy,setBuy]=useState(""),[sell,setSell]=useState(""),[qty,setQty]=useState("1");
   const [submitted,run]=useState<{asset:string;start:string;end:string;qty:string}|null>(null);
   const [error,setError]=useState("");
@@ -14,7 +14,7 @@ export function DateReturns(){
   const computed=submitted&&q.data?.entry!=null&&q.data?.exit!=null?returns(Number(submitted.qty),q.data.entry,q.data.exit):null;
   const v=computed&&Number.isFinite(computed.delta)&&Number.isFinite(computed.roi)?computed:null;
   const invalidate=()=>{run(null);setError("");};
-  return <div className="utility-grid date-utility"><section className="panel form-panel"><span className="eyebrow">{"// "+(data?.sample?"SAMPLE HISTORY":"PROVIDER HISTORY")}</span><h2>Calculate by date</h2><form onSubmit={request}>
+  return <div className="utility-grid date-utility"><section className="panel form-panel"><span className="eyebrow">{"// "+(data?.sample?"SAMPLE HISTORY":"PROVIDER HISTORY")}</span><h2>Calculate by date</h2>{directoryError&&<p className="footnote" role="status">{data?"Using the previously accepted asset directory; latest refresh unavailable.":"Asset directory unavailable; showing reference choices only."}</p>}<form onSubmit={request}>
     <label htmlFor="historical-asset">Historical asset</label><select id="historical-asset" value={asset} onChange={e=>{setAsset(e.target.value);invalidate();}}>{coins.map(c=><option key={c.id} value={c.id}>{c.name} ({c.symbol})</option>)}</select>
     <div className="form-pair"><div><label htmlFor="entry-date">Entry date (UTC)</label><input required type="date" id="entry-date" value={buy} onChange={e=>{setBuy(e.target.value);invalidate();}}/></div><div><label htmlFor="exit-date">Exit date (UTC)</label><input required type="date" id="exit-date" value={sell} onChange={e=>{setSell(e.target.value);invalidate();}}/></div></div>
     <label htmlFor="historical-units">Historical quantity</label><input required min="0.000000001" id="historical-units" type="number" step="any" value={qty} onChange={e=>{setQty(e.target.value);invalidate();}}/>

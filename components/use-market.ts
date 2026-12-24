@@ -1,10 +1,11 @@
 "use client";
 import {useEffect,useState} from "react";
-import {MARKET_CLOCK_MS, MARKET_REFRESH_MS, MARKET_RETURN_THROTTLE_MS, preferSnapshot, snapshotCanDisplay} from "../lib/quote-state";
+import {MARKET_CLOCK_MS, MARKET_REFRESH_MS, MARKET_RETURN_THROTTLE_MS, acceptSnapshot, preferSnapshot} from "../lib/quote-state";
 type Outcome<T>={data:T|null;loading:boolean;error:boolean};
 const SNAPSHOT="/api/market?kind=snapshot";
-let snapshot:{value:unknown;until:number}|null=null;
-let snapshotPending:Promise<unknown>|null=null;
+let snapshot:{value:unknown;until:number;stale:boolean}|null=null;
+type Shared={value:unknown;stale:boolean};
+let snapshotPending:Promise<Shared>|null=null;
 const readMarket=async (url:string, parent?:AbortSignal, timeout=20_000)=>{
   const controller=new AbortController();
   const abort=()=>controller.abort();
@@ -20,12 +21,14 @@ const readMarket=async (url:string, parent?:AbortSignal, timeout=20_000)=>{
   }
 };
 function sharedSnapshot(){
-  if(snapshot&&snapshot.until>Date.now())return Promise.resolve(snapshot.value);
+  if(snapshot&&snapshot.until>Date.now())return Promise.resolve({value:snapshot.value,stale:snapshot.stale});
   if(snapshotPending)return snapshotPending;
   snapshotPending=readMarket(SNAPSHOT,undefined,16_000).then(value=>{
-    if(snapshotCanDisplay(value)&&preferSnapshot(value,snapshot?.value))snapshot={value,until:Date.now()+15_000};
-    return value;
-  }).finally(()=>{snapshotPending=null;});
+    const accepted=acceptSnapshot(value,snapshot?.value);
+    if(!accepted.stale)snapshot={value:accepted.value,until:Date.now()+15_000,stale:false};
+    else if(snapshot)snapshot={...snapshot,until:Date.now()+5000,stale:true};
+    return accepted;
+  },()=>{const accepted=acceptSnapshot(null,snapshot?.value);if(snapshot)snapshot={...snapshot,until:Date.now()+5000,stale:true};return accepted;}).finally(()=>{snapshotPending=null;});
   return snapshotPending;
 }
 export function useMarketRequest<T>(kind:string,params:Record<string,string>={},enabled=true):Outcome<T>{
@@ -34,8 +37,8 @@ export function useMarketRequest<T>(kind:string,params:Record<string,string>={},
   useEffect(()=>{
     if(!enabled)return;
     const controller=new AbortController();
-    const task=url===SNAPSHOT?sharedSnapshot():readMarket(url,controller.signal);
-    task.then(value=>{if(!controller.signal.aborted)set({url,value:value as T,error:false});},
+    const task=url===SNAPSHOT?sharedSnapshot():readMarket(url,controller.signal).then(value=>({value,stale:false}));
+    task.then(({value,stale})=>{if(!controller.signal.aborted)set({url,value:value as T|null,error:stale});},
       ()=>{if(!controller.signal.aborted)set({url,value:null,error:true});});
     return()=>controller.abort();
   },[enabled,url]);
@@ -68,7 +71,7 @@ export function useMarketSnapshot<T>(){
       pending=true;last=Date.now();
       void sharedSnapshot().then(next=>{
         if(!live)return;
-        setState(s=>preferSnapshot(next,s.data)?{data:next as T,loading:false,error:false}:{...s,loading:false,error:true});
+        setState(s=>preferSnapshot(next.value,s.data)?{data:next.value as T,loading:false,error:next.stale}:{...s,loading:false,error:true});
       },()=>{if(live)setState(s=>({...s,loading:false,error:true}));}).finally(()=>{pending=false;});
     };
     const wake=()=>run();

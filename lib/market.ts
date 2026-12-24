@@ -28,9 +28,24 @@ export const sampleAsOf = Date.UTC(2025, 0, 15, 20);
 export const compact = Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
 const currency = Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 const smallCurrency = Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4, minimumFractionDigits: 2 });
-export const usd = (value: number) => (Math.abs(value) < 3 && value !== 0 ? smallCurrency : currency).format(value);
-export const moneyCompact = (value: number) => "$" + compact.format(value);
-export const percent = (value: number) => (value > 0 ? "+" : "") + value.toFixed(2) + "%";
+// Never label a nonzero price or return as zero. Compact scientific USD
+// explicitly displays sub-micro values without hundreds of leading zeros.
+const microCurrency=Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:10});
+const scientific=(value:number)=>value.toExponential(3).replace(/\.?0+e/,"e");
+export const usd=(value:number)=>{
+ if(!Number.isFinite(value))return "Unavailable";
+ const magnitude=Math.abs(value);
+ if(value!==0&&magnitude<1e-6)return (value<0?"-":"")+"$"+scientific(magnitude);
+ return (value!==0&&magnitude<.0001?microCurrency:value!==0&&magnitude<3?smallCurrency:currency).format(value);
+};
+export const moneyCompact=(value:number)=>!Number.isFinite(value)?"Unavailable":Math.abs(value)<1?usd(value):(value<0?"-":"")+"$"+compact.format(Math.abs(value));
+export const percent=(value:number)=>!Number.isFinite(value)?"Unavailable":(value>0?"+":"")+(value!==0&&Math.abs(value)<.005?scientific(value):value.toFixed(2))+"%";
+export function priceDomain(values:readonly number[]){
+ if(!values.length||values.some(v=>!Number.isFinite(v)||v<0))return null;
+ const floor=Math.min(...values),ceiling=Math.max(...values),span=Math.max(ceiling-floor,ceiling*.0002,Number.MIN_VALUE);
+ const min=Math.max(0,floor-span*.12),max=Math.min(Number.MAX_VALUE,ceiling+span*.08);
+ return max>min?{min,max}:{min:Math.max(0,floor-span),max:ceiling===Number.MAX_VALUE?ceiling:Math.max(ceiling+span,Number.MIN_VALUE)};
+}
 export const findAsset = (id: string) => assets.find(a => a.id === id.toLowerCase() || a.symbol.toLowerCase() === id.toLowerCase() || a.legacy === id);
 
 export type Point = { timestamp: number; price: number };
@@ -57,6 +72,7 @@ export function searchAssets(query: string): Asset[] {
 
 export function returns(amount: number, buy: number, sell: number) {
   if (![amount, buy, sell].every(Number.isFinite) || amount <= 0 || buy <= 0 || sell < 0) return null;
-  const cost = amount * buy, value = amount * sell, delta = value - cost, roi = delta / cost * 100;
-  return [cost, value, delta, roi].every(Number.isFinite) ? { cost, value, delta, roi } : null;
+  const cost=amount*buy,value=amount*sell,difference=sell-buy,delta=amount*difference,roi=difference/buy*100;
+  if(cost<=0||sell>0&&value<=0||sell!==buy&&delta===0)return null;
+  return [cost,value,delta,roi].every(Number.isFinite)?{cost,value,delta,roi}:null;
 }

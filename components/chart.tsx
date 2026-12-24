@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { type Asset, type Point, type Range, ranges, series, usd } from "../lib/market";
+import { type Asset, type Point, type Range, ranges, series, usd, priceDomain } from "../lib/market";
 import { Change, Coin } from "./ui";
 import {useMarketRequest} from "./use-market";
 
@@ -10,8 +10,8 @@ const months = new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:"short",day
 const hours = new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit"});
 export function Sparkline({asset}: {asset:Asset}) {
   const pts = series(asset,"7D").filter((_,i)=>i%3===0);
-  const lo=Math.min(...pts.map(p=>p.price)), hi=Math.max(...pts.map(p=>p.price));
-  return <svg className={(asset.seven??0)>=0?"spark up":"spark down"} viewBox="0 0 82 25" aria-hidden="true"><polyline points={pts.map((p,i)=>(i*82/(pts.length-1)).toFixed(1)+","+(23-20*(p.price-lo)/Math.max(hi-lo,.0001)).toFixed(1)).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.55" vectorEffect="non-scaling-stroke"/></svg>;
+  const domain=priceDomain(pts.map(p=>p.price));if(!domain)return null;const {min:lo,max:hi}=domain;
+  return <svg className={(asset.seven??0)>=0?"spark up":"spark down"} viewBox="0 0 82 25" aria-hidden="true"><polyline points={pts.map((p,i)=>(i*82/(pts.length-1)).toFixed(1)+","+(23-20*(p.price-lo)/Math.max(hi-lo,Number.MIN_VALUE)).toFixed(1)).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.55" vectorEffect="non-scaling-stroke"/></svg>;
 }
 
 type Line = { label:string; values:Point[] };
@@ -20,8 +20,7 @@ export function Plot({lines, range, indexed=false, historical=false}: {lines:Lin
   const [selected,setSelected]=useState<number|null>(null);
   const touch=useRef<{id:number;x:number;y:number;mode:"pending"|"horizontal"|"vertical"}|null>(null);
   const values=lines.flatMap(l=>l.values.map(v=>v.price));
-  const floor=Math.min(...values), ceiling=Math.max(...values), span=Math.max(ceiling-floor,.00002);
-  const min=floor-span*.12,max=ceiling+span*.08;
+  const domain=priceDomain(values)??{min:0,max:1};const {min,max}=domain;
   const leader=lines[0].values;
   const earliest=leader[0].timestamp,latest=leader.at(-1)!.timestamp;
   const x=(stamp:number)=>x0+(stamp-earliest)/Math.max(1,latest-earliest)*(x1-x0);
