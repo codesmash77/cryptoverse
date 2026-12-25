@@ -37,7 +37,7 @@ export function FirstUseGuide() {
     {hint && <div className="cv-guide-hint">
       <p><strong>New to CryptoVerse?</strong> Find your way around the terminal.</p>
       <div>
-        <button type="button" onClick={openGuide}>Quick guide</button>
+        <button type="button" data-cv-auto-safe="true" onClick={openGuide}>Quick guide</button>
         <button type="button" data-cv-auto-safe="true" onClick={() => { markSeen(); summary.current?.focus(); }}>Skip hints</button>
       </div>
     </div>}
