@@ -1,5 +1,5 @@
 const BUILD=/^[a-f0-9]{16}$/;
-export const AUTO_IDLE_MS=8000,AUTO_CHECK_MS=60000,MAX_AUTO_ATTEMPTS=3;
+export const AUTO_IDLE_MS=8000,AUTO_CHECK_MS=8000,MAX_AUTO_ATTEMPTS=3;
 const RETRY_DELAYS=[12000,30000,90000] as const;
 export type AutoAttempt={from:string;target:string;attempts:number;at:number};
 export function publishedWorkerVersion(text:string):string|null{

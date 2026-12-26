@@ -65,7 +65,7 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
     document.addEventListener("cv-update-protect-change",protect);
     return()=>{for(const type of ["focusin","pointerdown","keydown","beforeinput"])document.removeEventListener(type,remember,true);for(const type of ["input","change","click"])document.removeEventListener(type,mark,true);for(const type of ["pointerdown","keydown","input","scroll"])document.removeEventListener(type,activity,true);document.removeEventListener("cv-update-protect-change",protect);};
   },[]);
-  const safe=useCallback((manual=false)=>automaticReloadAllowed({visible:!document.hidden,online:navigator.onLine,dirty:dirty.current||sticky.current||[...baselines.current].some(([n,v])=>n.isConnected&&controlValue(n)!==v),editing:!!document.activeElement?.matches("input,select,textarea,[contenteditable=true],svg.cv-chart-touch"),modal:!!document.querySelector("dialog[open],.cv-navigation[data-menu-open=true],.cv-guide details[open]"),audio:!!document.querySelector('.cv-preferences button[aria-label="Pause terminal soundtrack"][aria-pressed=true]'),inspecting:!!document.querySelector('.plot[data-chart-inspecting=true]'),idleMs:manual?AUTO_IDLE_MS:Date.now()-lastInteraction.current}),[]);
+  const safe=useCallback((manual=false)=>automaticReloadAllowed({visible:!document.hidden&&(manual||document.hasFocus()),online:navigator.onLine,dirty:dirty.current||sticky.current||[...baselines.current].some(([n,v])=>n.isConnected&&controlValue(n)!==v),editing:!!document.activeElement?.matches("input,select,textarea,[contenteditable=true],svg.cv-chart-touch"),modal:!!document.querySelector("dialog[open],.cv-navigation[data-menu-open=true],.cv-guide details[open]"),audio:!!document.querySelector('.cv-preferences button[aria-label="Pause terminal soundtrack"][aria-pressed=true]'),inspecting:!!document.querySelector('.plot[data-chart-inspecting=true]'),idleMs:manual?AUTO_IDLE_MS:Date.now()-lastInteraction.current}),[]);
   const sync=useCallback(async()=>{
     if(!registration)return null;const ticket=++epoch.current,controller=navigator.serviceWorker.controller,candidate=registration.waiting;
     const [a,w]=await Promise.all([version(controller??registration.active),version(candidate)]);
@@ -100,8 +100,8 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
   }
   useEffect(()=>{
     if(!registration)return;
-    let timer=0,disposed=false;
-    const schedule=(delay=1000)=>{clearTimeout(timer);if(!disposed&&!document.hidden&&navigator.onLine)timer=window.setTimeout(()=>void tick(),delay);};
+    let timer=0,due=Infinity,disposed=false;
+    const schedule=(delay=1000)=>{if(disposed||document.hidden||!navigator.onLine){clearTimeout(timer);timer=0;due=Infinity;return;}const next=Date.now()+delay;if(timer&&due<=next)return;clearTimeout(timer);due=next;timer=window.setTimeout(()=>{timer=0;due=Infinity;void tick()},delay);};
     async function tick(){
       if(disposed||document.hidden||offline||!navigator.onLine)return;
       if(busy.current||autoBusy.current){schedule(3000);return;}
@@ -117,22 +117,29 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
         const [a,w,published]=await Promise.all([version(navigator.serviceWorker.controller??registration!.active),version(registration!.waiting),publishedVersion()]);
         const target=verifiedUpdateTarget(PWA_BUILD,published,a,w);
         if(target!==known||disposed||!safe())return;
+        // Network-only worker never activates by force. Automatic page refresh
+        // is allowed solely for an exact compatible, currently owned public tab.
+        const current=navigator.serviceWorker.controller,successor=registration!.waiting??registration!.active;
+        if(!current||!successor)return;
+        const compatible=await message(successor,{type:"CV_UPDATE_COMPAT"},2000),owner=await message(current,{type:"CV_UPDATE_WINDOWS"},2000);
+        if(compatible?.version!==target||compatible.previous!==PWA_BUILD||compatible.schema!==1||owner?.version!==PWA_BUILD||owner.schema!==1||owner.own!==true||!safe()){setStatus("Verified update available. Finish work and close other CryptoVerse windows or reopen safely.");return;}
         if(!publicUpdatePath(pathname)){setStatus("Finish this account or private view, then open a public market workspace to apply the verified update.");return;}
         if(await publishedRouteVersion(pathname)!==target){setStatus("New worker verified; this page is still publishing. CryptoVerse will retry automatically.");return;}
-        if(disposed||!safe()||location.pathname.replace(/\/$/,"")!==pathname.replace(/\/$/,""))return;
+        const final=await message(current,{type:"CV_UPDATE_WINDOWS"},2000);
+        if(final?.own!==true||final.version!==PWA_BUILD||final.schema!==1||navigator.serviceWorker.controller!==current||(registration!.waiting??registration!.active)!==successor||disposed||!safe()||location.pathname.replace(/\/$/,"")!==pathname.replace(/\/$/,""))return;
         let record;
         try{record=autoAttemptRecord(JSON.parse(sessionStorage.getItem(AUTO_KEY)||"null"),PWA_BUILD,target!);if(!record){setStatus("Automatic update retry is cooling down or the bounded retry limit was reached. Manual update remains available.");return;}sessionStorage.setItem(AUTO_KEY,JSON.stringify(record));}
         catch{setStatus("Automatic refresh is paused because this tab cannot store its safety guard. Manual update remains available.");return;}
         // No asynchronous gap between final idle check, guard mark, and reload.
-        setStatus("Refreshing this idle tab to the verified published build…");
+        setStatus("Refreshing the verified public page. The offline notice worker still activates naturally.");
         window.location.reload();
       }catch{if(!disposed)setStatus("Automatic update could not be verified. Current work remains unchanged.");}
-      finally{autoBusy.current=false;schedule(AUTO_IDLE_MS);}
+      finally{autoBusy.current=false;schedule(Math.min(2500,Math.max(0,AUTO_CHECK_MS-(Date.now()-lastCheck.current))));}
     }
-    const wake=()=>{if(Date.now()-lastCheck.current>=10000)lastCheck.current=0;lastInteraction.current=Date.now();schedule();};
-    document.addEventListener("visibilitychange",wake);window.addEventListener("focus",wake);window.addEventListener("online",wake);
-    schedule(AUTO_IDLE_MS);
-    return()=>{disposed=true;clearTimeout(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("focus",wake);window.removeEventListener("online",wake);};
+    const wake=()=>{lastInteraction.current=Date.now();schedule(0);};
+    document.addEventListener("visibilitychange",wake);window.addEventListener("focus",wake);window.addEventListener("online",wake);window.addEventListener("offline",wake);window.addEventListener("pageshow",wake);
+    schedule(1000);
+    return()=>{disposed=true;clearTimeout(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("focus",wake);window.removeEventListener("online",wake);window.removeEventListener("offline",wake);window.removeEventListener("pageshow",wake);};
   },[registration,offline,sync,safe,pathname]);
   function showInstall(){
     if(!registration?.waiting||!waiting||waiting!==targetRef.current||waiting===PWA_BUILD)return;
