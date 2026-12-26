@@ -16,7 +16,7 @@ import "./first-use-guide.css";
 export const metadata: Metadata = {
   title: "CryptoVerse",
   description: "A market terminal for exploring digital-asset market data. No account or API key needed.",
-  icons: { icon: "/mark.svg", apple: "/icons/cryptoverse-180.png" },
+  icons: { icon: "/mark.svg", apple: [{ url: "/icons/identity/cryptoverse-touch-180-a917091c91fd4ab4.png", sizes: "180x180", type: "image/png" }] },
   appleWebApp: { capable: true, title: "CryptoVerse", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { themeColor: "#0c101a", colorScheme: "dark light" };

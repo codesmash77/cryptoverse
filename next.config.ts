@@ -43,6 +43,12 @@ const config: NextConfig = {
       source: "/api/auth/:path*",
       headers: [{key:"Content-Security-Policy",value:"frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"}],
     }, {
+      source: "/icons/identity/:path*",
+      headers: [{ key: "Cache-Control", value: "public,max-age=31536000,immutable" }],
+    }, {
+      source: "/manifest.webmanifest",
+      headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
+    }, {
       source: "/sw.js",
       headers: [
         { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },

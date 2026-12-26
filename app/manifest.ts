@@ -12,9 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#101017",
     theme_color: "#101017",
     icons: [
-      { src: "/icons/cryptoverse-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/cryptoverse-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/cryptoverse-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/identity/cryptoverse-192-cf1d4303bf59540b.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/identity/cryptoverse-512-c2403d332e485712.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/identity/cryptoverse-maskable-512-d783601fb58354d7.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

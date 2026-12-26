@@ -53,3 +53,9 @@
 [context.deploy-preview.environment]
   CRYPTO_DATA_MODE = "sample"
   APP_ORIGIN = ""
+
+# Only immutable, content-digest PWA artwork aliases; retain all old icon URLs.
+[[headers]]
+  for = "/icons/identity/*"
+  [headers.values]
+    Cache-Control = "public,max-age=31536000,immutable"
