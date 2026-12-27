@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PWA_BUILD } from "../lib/pwa-release";
 import { updatePresentation } from "../lib/update-presentation";
-import {AUTO_CHECK_MS,AUTO_IDLE_MS,automaticReloadAllowed,autoAttemptRecord,publishedWorkerVersion,publishedPageVersion,publicUpdatePath,verifiedUpdateTarget} from "../lib/auto-update";
+import { createReleaseDetector } from "../lib/fast-release";
+import {AUTO_IDLE_MS,automaticReloadAllowed,autoAttemptRecord,publishedWorkerVersion,publishedPageVersion,publicUpdatePath,verifiedUpdateTarget} from "../lib/auto-update";
 const code = /^[a-f0-9]{16}$/;
 const AUTO_KEY="cv-auto-refresh-v1";
 function message(worker: ServiceWorker, data: object, ms=5000): Promise<Record<string,unknown>|null> {
@@ -67,8 +68,9 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
   },[]);
   const safe=useCallback((manual=false)=>automaticReloadAllowed({visible:!document.hidden&&(manual||document.hasFocus()),online:navigator.onLine,dirty:dirty.current||sticky.current||[...baselines.current].some(([n,v])=>n.isConnected&&controlValue(n)!==v),editing:!!document.activeElement?.matches("input,select,textarea,[contenteditable=true],svg.cv-chart-touch"),modal:!!document.querySelector("dialog[open],.cv-navigation[data-menu-open=true],.cv-guide details[open]"),audio:!!document.querySelector('.cv-preferences button[aria-label="Pause terminal soundtrack"][aria-pressed=true]'),inspecting:!!document.querySelector('.plot[data-chart-inspecting=true]'),idleMs:manual?AUTO_IDLE_MS:Date.now()-lastInteraction.current}),[]);
   const sync=useCallback(async()=>{
-    if(!registration)return null;const ticket=++epoch.current,controller=navigator.serviceWorker.controller,candidate=registration.waiting;
+    if(!registration||document.hidden||!navigator.onLine)return null;const ticket=++epoch.current,controller=navigator.serviceWorker.controller,candidate=registration.waiting;
     const [a,w]=await Promise.all([version(controller??registration.active),version(candidate)]);
+    if(document.hidden||!navigator.onLine)return null;
     const published=(a&&a!==PWA_BUILD)||(w&&w!==PWA_BUILD)?await publishedVersion():null;
     if(ticket!==epoch.current)return null;
     const target=verifiedUpdateTarget(PWA_BUILD,published,a,w);
@@ -101,13 +103,30 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
   useEffect(()=>{
     if(!registration)return;
     let timer=0,due=Infinity,disposed=false;
+    const detector=createReleaseDetector("/release.json",1);
+    let attemptedHint:string|null=null;
     const schedule=(delay=1000)=>{if(disposed||document.hidden||!navigator.onLine){clearTimeout(timer);timer=0;due=Infinity;return;}const next=Date.now()+delay;if(timer&&due<=next)return;clearTimeout(timer);due=next;timer=window.setTimeout(()=>{timer=0;due=Infinity;void tick()},delay);};
     async function tick(){
       if(disposed||document.hidden||offline||!navigator.onLine)return;
       if(busy.current||autoBusy.current){schedule(3000);return;}
       autoBusy.current=true;
       try{
-        if(Date.now()-lastCheck.current>=AUTO_CHECK_MS){lastCheck.current=Date.now();await updateBounded(registration!);await waitInstalling(registration!);await sync();}
+        if(detector.due()){
+          const descriptor=await detector.check(document.hasFocus());
+          if(disposed||document.hidden||!navigator.onLine)return;
+          const hint=descriptor?.build;
+          // An unchanged hint is cheap: never re-download the worker for the
+          // same page build, and retry an unverified changed target only after
+          // bounded cooldown. Missing/invalid hint retains slow legacy discovery.
+          const changed=hint&&hint!==PWA_BUILD;
+          const attempt=changed&&targetRef.current!==hint&&(attemptedHint!==hint||Date.now()-lastCheck.current>=15000);
+          const fallback=!descriptor&&Date.now()-lastCheck.current>=30000;
+          if(attempt||fallback){
+            attemptedHint=hint??null;lastCheck.current=Date.now();
+            await updateBounded(registration!);if(disposed||document.hidden||!navigator.onLine)return;await waitInstalling(registration!);if(disposed||document.hidden||!navigator.onLine)return;await sync();
+          }
+        }
+        if(disposed||document.hidden||!navigator.onLine)return;
         const known=targetRef.current;if(!known||disposed||!safe())return;
         // Do not repeatedly download an entire public route during cooldown or
         // after the bounded retry budget is exhausted. A periodic worker check
@@ -134,12 +153,12 @@ export function UpdateControls({registration,offline}:{registration:ServiceWorke
         setStatus("Refreshing the verified public page. The offline notice worker still activates naturally.");
         window.location.reload();
       }catch{if(!disposed)setStatus("Automatic update could not be verified. Current work remains unchanged.");}
-      finally{autoBusy.current=false;schedule(Math.min(2500,Math.max(0,AUTO_CHECK_MS-(Date.now()-lastCheck.current))));}
+      finally{autoBusy.current=false;schedule(detector.delay(2500));}
     }
-    const wake=()=>{lastInteraction.current=Date.now();schedule(0);};
+    const wake=()=>{lastInteraction.current=Date.now();if(document.hidden||!navigator.onLine)detector.suspend();else detector.wake();schedule(0);};
     document.addEventListener("visibilitychange",wake);window.addEventListener("focus",wake);window.addEventListener("online",wake);window.addEventListener("offline",wake);window.addEventListener("pageshow",wake);
-    schedule(1000);
-    return()=>{disposed=true;clearTimeout(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("focus",wake);window.removeEventListener("online",wake);window.removeEventListener("offline",wake);window.removeEventListener("pageshow",wake);};
+    schedule(0);
+    return()=>{disposed=true;detector.suspend();clearTimeout(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("focus",wake);window.removeEventListener("online",wake);window.removeEventListener("offline",wake);window.removeEventListener("pageshow",wake);};
   },[registration,offline,sync,safe,pathname]);
   function showInstall(){
     if(!registration?.waiting||!waiting||waiting!==targetRef.current||waiting===PWA_BUILD)return;

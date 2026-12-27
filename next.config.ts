@@ -49,6 +49,13 @@ const config: NextConfig = {
       source: "/manifest.webmanifest",
       headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
     }, {
+      source: "/release.json",
+      headers: [
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Content-Type", value: "application/json; charset=utf-8" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+      ],
+    }, {
       source: "/sw.js",
       headers: [
         { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
