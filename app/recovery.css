@@ -1,0 +1,18 @@
+.cv-recovery{max-width:850px;margin:clamp(20px,5vw,64px) auto;padding:clamp(18px,5vw,48px);position:relative;isolation:isolate;border-top:2px solid var(--lime,#c4fb43);background:linear-gradient(145deg,var(--panel2,#1c2431),var(--panel,#131923));overflow-wrap:anywhere}
+.cv-recovery .recovery-eyebrow{font-size:.77rem;letter-spacing:.11em;font-weight:700;color:var(--lime,#c4fb43);display:flex;align-items:center;gap:10px}
+.cv-recovery .recovery-eyebrow span{display:inline-block;font-size:1.8rem;color:var(--violet,#b4a1ff);animation:cv-recovery-signal 4s ease-in-out infinite}
+@keyframes cv-recovery-signal{50%{transform:translateY(-3px);opacity:.75}}
+.cv-recovery h1{margin:14px 0;line-height:1.13;font-size:clamp(1.9rem,6vw,3.6rem)}
+.cv-recovery p{max-width:65ch;color:var(--muted,#a7b6c4);line-height:1.6}
+.cv-recovery .recovery-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 26px}
+.cv-recovery .recovery-actions>a,.cv-recovery .recovery-actions>button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:10px 15px}
+.cv-recovery .recovery-directory{border-top:1px solid var(--line,#323b4c);padding-top:20px}
+.cv-recovery .recovery-directory label{display:block;font-weight:700;color:var(--ink,#eef4f5);margin-bottom:8px}
+.cv-recovery .recovery-directory input{min-height:44px;max-width:100%;width:min(100%,420px);padding:10px 12px}
+.cv-recovery ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.cv-recovery li a{min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px;border:1px solid var(--line,#323b4c);border-radius:10px;color:var(--ink,#eef4f5);text-decoration:none}
+.cv-recovery li a span{font-size:.83rem;color:var(--muted,#a7b6c4)}
+.cv-recovery a:focus-visible,.cv-recovery button:focus-visible,.cv-recovery input:focus-visible{outline:2px solid var(--violet,#b4a1ff);outline-offset:3px}
+.cv-recovery .recovery-note{font-size:.85rem;border-top:1px solid var(--line,#323b4c);padding-top:17px;margin-top:24px}
+.cv-feed-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0}
+.cv-feed-recovery button{min-height:44px;min-width:44px}

@@ -31,19 +31,21 @@ function sharedSnapshot(){
   },()=>{const accepted=acceptSnapshot(null,snapshot?.value);if(snapshot)snapshot={...snapshot,until:Date.now()+5000,stale:true};return accepted;}).finally(()=>{snapshotPending=null;});
   return snapshotPending;
 }
-export function useMarketRequest<T>(kind:string,params:Record<string,string>={},enabled=true):Outcome<T>{
+export function useMarketRequest<T>(kind:string,params:Record<string,string>={},enabled=true):Outcome<T>&{retry:()=>void}{
   const url="/api/market?"+new URLSearchParams({kind,...params}).toString();
-  const [result,set]=useState<{url:string;value:T|null;error:boolean}|null>(null);
+  const [result,set]=useState<{url:string;attempt:number;value:T|null;error:boolean}|null>(null);
+  const [attempt,refresh]=useState(0);
+  const retry=()=>{set(null);refresh(a=>a+1);};
   useEffect(()=>{
     if(!enabled)return;
     const controller=new AbortController();
     const task=url===SNAPSHOT?sharedSnapshot():readMarket(url,controller.signal).then(value=>({value,stale:false}));
-    task.then(({value,stale})=>{if(!controller.signal.aborted)set({url,value:value as T|null,error:stale});},
-      ()=>{if(!controller.signal.aborted)set({url,value:null,error:true});});
+    task.then(({value,stale})=>{if(!controller.signal.aborted)set({url,attempt,value:value as T|null,error:stale});},
+      ()=>{if(!controller.signal.aborted)set({url,attempt,value:null,error:true});});
     return()=>controller.abort();
-  },[enabled,url]);
-  if(!enabled)return {data:null,loading:false,error:false};
-  return result?.url===url?{data:result.value,loading:false,error:result.error}:{data:null,loading:true,error:false};
+  },[enabled,url,attempt]);
+  if(!enabled)return {data:null,loading:false,error:false,retry};
+  return result?.url===url&&result.attempt===attempt?{data:result.value,loading:false,error:result.error,retry}:{data:null,loading:true,error:false,retry};
 }
 
 // Display-time clock ticks independently of provider reads so a mounted tab

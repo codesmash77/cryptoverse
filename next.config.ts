@@ -21,7 +21,7 @@ const config: NextConfig = {
     }, ...(generated.ready && process.env.NODE_ENV==='production' ? [
       // Apply the exact trusted static 404 hash policy to other document
       // routes, excluding request-time routes and non-document assets.
-      {source:"/((?!account/?$|crypto/[^/]+/?$|api/market/?$|api/auth(?:/|$)|_next(?:/|$)|fonts(?:/|$)|icons(?:/|$)|offline(?:\\.html)?/?$|sw\\.js/?$|service-worker\\.js/?$|mark.svg|manifest.webmanifest|robots.txt|favicon.ico).*)",headers:[{key:"Content-Security-Policy",value:generated.notFoundPolicy}]},
+      {source:"/((?!account/?$|crypto/[^/]+/?$|api/market/?$|api/auth(?:/|$)|_next(?:/|$)|fonts(?:/|$)|icons(?:/|$)|offline(?:\\.html)?/?$|sw\\.js/?$|service-worker\\.js/?$|mark.svg|manifest.webmanifest|offline-recovery\\.txt/?$|robots.txt|favicon.ico).*)",headers:[{key:"Content-Security-Policy",value:generated.notFoundPolicy}]},
       ...Object.entries(generated.policies as Record<string,string>).map(([source,value])=>({source,headers:[{key:"Content-Security-Policy",value}]})),
     ] : []), ...["/offline.html", "/offline"].map(source=>({source,headers:[
       {key:"Content-Security-Policy",value:OFFLINE_POLICY},
@@ -29,6 +29,13 @@ const config: NextConfig = {
       {key:"X-Frame-Options",value:"DENY"},
       {key:"Referrer-Policy",value:"no-referrer"},
     ]})), {
+      source: "/offline-recovery.txt",
+      headers: [
+        {key:"Content-Type",value:"text/plain; charset=utf-8"},
+        {key:"Cache-Control",value:"no-cache, no-store, must-revalidate"},
+        {key:"Content-Security-Policy",value:"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"},
+      ],
+    }, {
       source: "/service-worker.js",
       headers: [
         {key:"Cache-Control",value:"no-cache, no-store, must-revalidate"},

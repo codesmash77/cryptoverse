@@ -67,3 +67,13 @@
     Cache-Control = "no-cache, no-store, must-revalidate"
     Content-Type = "application/json; charset=utf-8"
     X-Content-Type-Options = "nosniff"
+
+# Exact bytes for the signed offline cache: never serve as navigable HTML.
+[[headers]]
+  for = "/offline-recovery.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
