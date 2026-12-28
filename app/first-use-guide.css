@@ -12,3 +12,33 @@
 .cv-guide li{border:1px solid var(--line);background:var(--panel);padding:.6rem;min-width:0}
 .cv-guide li>span{display:block;margin-top:.22rem}
 .cv-guide a{text-decoration:underline;text-underline-offset:.18em}
+
+/* Compact first-run rail; all three controls retain their native 44px targets. */
+.cv-guide:has(.cv-guide-hint):has(details:not([open])){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cv-guide:has(.cv-guide-hint) .cv-guide-hint{flex:1;padding:0 .6rem;gap:0 .5rem}
+.cv-guide:has(.cv-guide-hint) .cv-guide-hint p{flex:1;min-width:140px}
+@media(max-width:600px){
+ .cv-guide:has(.cv-guide-hint):has(details:not([open])){display:grid;grid-template-columns:1fr;gap:0}
+ .cv-guide:has(.cv-guide-hint) .cv-guide-hint{padding:3px 9px}
+ .cv-guide:has(.cv-guide-hint) .cv-guide-hint p{min-width:0;line-height:1.2}
+ .cv-guide:has(.cv-guide-hint) .cv-guide-hint div{gap:0;flex-wrap:nowrap}
+ .cv-guide:has(.cv-guide-hint) .cv-guide-hint button{padding-inline:5px}
+}
+
+/* Keep the collapsed disclosure in its final position from the first paint,
+   before first-use local preference hydration. This avoids a large CLS. */
+.cv-guide:has(details:not([open])){
+ display:flex;align-items:center;justify-content:flex-end;
+ min-height:46px;gap:8px;flex-wrap:nowrap
+}
+.cv-guide:has(details:not([open])) details{flex:none;width:max-content}
+.cv-guide:has(details:not([open])) .cv-guide-hint{flex:1;min-width:0}
+@media(max-width:600px){
+ .cv-guide:has(details:not([open])),
+ .cv-guide:has(.cv-guide-hint):has(details:not([open])){display:flex;gap:4px;justify-content:flex-end}
+ .cv-guide:has(details:not([open])) .cv-guide-hint{flex:1;min-width:0;border:0;background:none;padding:0;gap:0;justify-content:flex-start}
+ .cv-guide:has(details:not([open])) .cv-guide-hint p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .cv-guide:has(details:not([open])) .cv-guide-hint div{gap:0;flex-wrap:nowrap}
+ .cv-guide:has(details:not([open])) .cv-guide-hint button{padding-inline:5px;white-space:nowrap;font-size:.8rem}
+ .cv-guide:has(details:not([open])) details summary{font-size:.8rem}
+}

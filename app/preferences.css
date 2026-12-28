@@ -193,3 +193,105 @@ html[data-cv-motion="gentle"] body::before{transform:none;animation:cv-atmospher
 .cv-motion-controls{display:flex;flex-wrap:wrap;gap:4px}
 .cv-motion-controls button[data-cv-motion-restart]{min-height:44px;padding-inline:.55rem;border:1px solid var(--line);color:var(--ink);background:var(--panel2)}
 .cv-motion-controls button:focus-visible{outline-offset:2px}
+
+/* SIGNAL OBSERVATORY — editorial exhibition adjacent to the workbench.
+   Keep the previously approved mint identity as an accent, not a blanket
+   surface cast. Charts, prices, controls and selections remain stationary. */
+:root{--bg:#090d13;--panel:#111820;--panel2:#1b2630;--line:#394a59;--ink:#edf2f5;--muted:#b3c0cb;--lime:#c4fb43;--violet:#bbacff;--accent-glow:#473a7626;--grid-line:#8298b309}
+:root[data-cv-theme="light"]{--panel:#fcfdfb;--panel2:#e6eeea;--ink:#19363a;--muted:#425d5c;--line:#a0b6ae;--control-edge:#53766a;--cv-control-surface:#fcfdfb;--cv-control-edge:#53766a}
+:root[data-cv-theme="light"] body{background:linear-gradient(118deg,#edf4ee,var(--bg) 66%,#d9ede1)}
+.nav{border-bottom:1px solid var(--line)}
+.hero,:root[data-cv-theme="light"] .hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:clamp(16px,4vw,65px);align-items:center;min-height:0;overflow:hidden;padding:clamp(23px,4vw,60px) clamp(18px,4vw,55px);margin:15px 0 18px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(140deg,var(--panel),var(--bg));box-shadow:0 14px 38px #02070c18}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 80% 25%,#786ab623,transparent 54%);opacity:.8}
+.hero-copy .eyebrow{font:650 .72rem/1.4 var(--mono);letter-spacing:.14em}
+.hero h1{font-size:clamp(2.65rem,5.3vw,5.4rem);line-height:1.02;letter-spacing:-.055em;max-width:11ch;margin:.55rem 0 .75rem;text-wrap:balance}
+.hero h1 em{display:block;color:var(--lime)}
+.hero-copy p{font-size:1.08rem;line-height:1.45;margin:.65rem 0 1rem;max-width:41ch}
+.hero-actions{gap:8px}.hero-actions .button{font-family:var(--body-font);font-size:.99rem;padding:10px 15px;min-height:44px;border-radius:4px}
+.hero-art,:root[data-cv-theme="light"] .hero-art{justify-self:stretch;max-width:none;width:100%;min-width:0;padding:14px;background:radial-gradient(ellipse at center,#1f3443,#0d1420 58%,#090e17 88%);border:1px solid #445460;border-radius:6px;box-shadow:inset 0 0 28px #0009;color:#d9f8f1;--violet:#b8a5ff;--lime:#c4fb43;--muted:#c2d0d4;--line:#43515e}
+.hero-art svg{width:100%;height:auto;max-height:unset}
+.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{color:#d1ddd8;font-family:var(--mono);font-size:.62rem;white-space:normal;line-height:1.35;border-top:1px solid #43515e;padding-top:9px;gap:10px}
+.hero-art .art-meta span:last-child{text-align:right}
+:root[data-cv-theme="light"] .hero-art text:not([fill="#c4fb43"]){fill:#b9c5d2}
+:root[data-cv-theme="light"] .hero-art text[data-motion-part="label"]{fill:#c4fb43}
+.hero-copy,.hero-art,.metric{animation:none!important}
+.metrics .metric{border-radius:6px;box-shadow:none;min-height:94px}
+.metric>strong,.chart-price strong,.result-value,.records td,.chart-readout{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.metric>strong{font-size:clamp(1.25rem,2.2vw,2rem)}
+.panel{border-radius:6px;box-shadow:0 8px 28px #02061016}
+.panel h2{font-family:var(--body-font);font-weight:700;letter-spacing:-.025em}
+:root[data-cv-theme="light"] :is(.panel,.metric){background:var(--panel);box-shadow:0 6px 16px #233f3410;border-color:var(--line)}
+:root[data-cv-theme="light"] .metric{border-top:3px solid #285a47}
+:root[data-cv-theme="light"] :is(.secondary,.tape){background:var(--panel);color:var(--ink);border-color:var(--control-edge)}
+.subheading{padding:clamp(16px,3vw,33px) 0 clamp(10px,2vw,20px);border-bottom:1px solid var(--line);margin-bottom:15px}
+.subheading h1{font-size:clamp(2rem,4.2vw,3.8rem);letter-spacing:-.05em}
+.subheading p{font-size:1rem;max-width:65ch}
+:is(.button,.segments button,.pagination button,.table-top input,.table-top select,.form-panel input,.form-panel select,.compare-controls select,.directory input,.directories input,.news-filter input,.news-filter select){min-height:44px}
+@media(max-width:820px){.hero,:root[data-cv-theme="light"] .hero{gap:13px;padding:17px;grid-template-columns:minmax(0,1fr) minmax(120px,.65fr);margin-block:10px 12px}.hero h1{font-size:clamp(2rem,5.5vw,3.6rem)}.hero-copy p{font-size:.95rem}.hero-art,:root[data-cv-theme="light"] .hero-art{padding:8px}.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{font-size:.53rem}.hero-actions .button{font-size:.85rem;padding:8px 10px}}
+@media(max-width:480px){.hero,:root[data-cv-theme="light"] .hero{display:grid;grid-template-columns:minmax(0,1fr);padding:14px;gap:10px}.hero h1{font-size:clamp(2.1rem,9.5vw,2.8rem);max-width:13ch;margin:5px 0 8px}.hero-copy p{margin:4px 0 8px}.hero-copy .eyebrow{font-size:.62rem;letter-spacing:.08em}.hero-art,:root[data-cv-theme="light"] .hero-art{width:100%;max-height:140px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}.hero-art svg{max-height:115px;width:100%}.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{display:grid;gap:6px;border-top:0;border-left:1px solid #43515e;padding-left:7px;padding-top:0;max-width:84px}.hero-art .art-meta span:last-child{text-align:left}.metrics .metric{min-height:83px}.metric>strong{font-size:1.2rem}.hero-actions .button{min-width:44px;flex:1 1 120px}}
+
+/* A data-first exhibition, not a billboard: preserve above-fold market context.
+   Actual native checks exposed eight short range controls; wrap them instead
+   of squeezing their hit areas. */
+.segments button{min-width:44px;min-height:44px}
+.hero,:root[data-cv-theme="light"] .hero{padding:clamp(17px,2.6vw,32px);gap:clamp(14px,3vw,48px);grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:linear-gradient(110deg,transparent 0%,color-mix(in srgb,var(--panel) 54%,transparent) 100%);margin:8px 0 13px}
+.hero h1{font-size:clamp(2.35rem,4.7vw,4.5rem);line-height:1.05;max-width:17ch;margin:.42rem 0 .55rem}
+.hero-copy p{margin:.38rem 0 .75rem}
+.hero-art,:root[data-cv-theme="light"] .hero-art{max-width:430px;justify-self:end;padding:10px;border-radius:3px}
+.hero-art svg{max-height:243px}
+@media(max-width:820px){.hero,:root[data-cv-theme="light"] .hero{grid-template-columns:minmax(0,1fr) minmax(110px,.55fr);gap:10px;padding:13px}.hero h1{font-size:clamp(2rem,5.5vw,3.25rem)}.hero-art,:root[data-cv-theme="light"] .hero-art{padding:7px}}
+@media(max-width:480px){.hero,:root[data-cv-theme="light"] .hero{grid-template-columns:minmax(0,1fr);padding:11px 6px;gap:7px;margin-block:7px 9px}.hero h1{font-size:clamp(1.94rem,8.85vw,2.55rem);line-height:1.08;max-width:16ch}.hero-copy p{font-size:.94rem;margin:4px 0 7px}.hero-art,:root[data-cv-theme="light"] .hero-art{max-height:112px;max-width:100%;padding:5px;justify-self:stretch}.hero-art svg{max-height:98px}.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{max-width:87px;font-size:.51rem}.analyzer .segments{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:2px}}
+/* Range controls are an actual eight-button group, not an overflow artifact.
+   The public sample dashboard can render a chart when the no-data state
+   does not; constrain the parent as well as the button group. */
+@media(max-width:620px){.chart-panel .panel-top{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:7px}.chart-panel .panel-top .segments{width:100%;max-width:100%;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:2px}.chart-panel .panel-top .segments button{min-width:44px;min-height:44px;padding:6px 3px}}
+
+/* Optical Relay — a singular original material sculpture. The photo is
+   decorative, its geometry and caption fixed; the prior vector is fallback.
+   No financial number or action is animated. */
+.hero,:root[data-cv-theme="light"] .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:clamp(15px,2.2vw,28px) 0;gap:clamp(18px,3vw,44px);background:none;border-bottom:1px solid var(--line)}
+.hero::after{background:radial-gradient(ellipse at 82% 43%,color-mix(in srgb,var(--violet) 8%,transparent),transparent 52%)}
+.hero h1{font-size:clamp(2.5rem,4.7vw,4.45rem);max-width:17ch;font-weight:730;letter-spacing:-.055em;text-wrap:balance}
+.hero-copy .eyebrow{font-size:.7rem;letter-spacing:.095em}
+.hero-art,:root[data-cv-theme="light"] .hero-art{border:0;border-radius:0;background:transparent;box-shadow:none;max-width:510px;padding:0;overflow:visible;justify-self:end}
+.observatory-stage{isolation:isolate;position:relative;overflow:hidden;aspect-ratio:3/2;background:#0b0b0f;border-radius:3px}
+.observatory-stage .observatory-schematic{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain}
+.observatory-material{position:absolute;inset:0;display:block;pointer-events:none}
+.observatory-material img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:62% 50%;opacity:0;animation:relay-material-drift 10s ease-in-out infinite alternate}
+[data-art-ready=true] .observatory-material img{opacity:1}
+[data-art-ready=true] .observatory-schematic{visibility:hidden;animation-play-state:paused!important}
+[data-art-ready=true] .observatory-schematic *{animation-play-state:paused!important}
+[data-art-failed=true] .observatory-material{display:none}
+.observatory-beam{opacity:0;position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 33%,#c4fb4311 49%,transparent 65%);transform:translate3d(-105%,0,0);animation:relay-material-sweep 7s ease-in-out infinite}
+[data-art-ready=true] .observatory-beam{opacity:.8}
+@keyframes relay-material-drift{from{transform:scale(1.012) translate3d(-.5%,0,0)}to{transform:scale(1.044) translate3d(.7%,0,0)}}
+@keyframes relay-material-sweep{0%,24%{transform:translate3d(-105%,0,0)}68%,100%{transform:translate3d(105%,0,0)}}
+[data-orbit-active=false] :is(.observatory-material img,.observatory-beam){animation-play-state:paused!important}
+html[data-cv-motion=gentle] .observatory-material img{transform:none;animation:relay-material-gentle 5s ease-in-out infinite alternate}
+html[data-cv-motion=gentle] .observatory-beam{transform:none;animation:relay-material-gentle 5s ease-in-out infinite alternate}
+@keyframes relay-material-gentle{from{filter:brightness(.95)}to{filter:brightness(1.04)}}
+.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{display:flex;color:var(--muted);border-top:0;padding:8px 0 0;margin:0;font-size:.62rem;letter-spacing:.03em;white-space:normal;gap:12px}
+:root[data-cv-theme="light"] .hero-art .art-meta{color:#36594d}
+:root[data-cv-theme="light"] .observatory-stage{box-shadow:0 12px 30px #32504418}
+@media(max-width:820px){.hero,:root[data-cv-theme="light"] .hero{grid-template-columns:minmax(0,1fr) minmax(132px,.62fr);gap:14px;padding:15px 0}.hero h1{font-size:clamp(2rem,5.7vw,3.3rem)}.hero-art,:root[data-cv-theme="light"] .hero-art{max-width:350px}.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{font-size:.53rem}}
+@media(max-width:480px){.hero,:root[data-cv-theme="light"] .hero{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0}.hero h1{font-size:clamp(1.95rem,8.8vw,2.5rem)}.hero-art,:root[data-cv-theme="light"] .hero-art{max-width:100%;max-height:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.35fr);align-items:center;gap:9px}.observatory-stage{width:100%;aspect-ratio:2.2/1;max-height:112px}.observatory-material img{object-fit:cover;object-position:75% center}.hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{display:grid;max-width:none;border-left:1px solid var(--line);padding:3px 0 3px 8px;gap:5px}.hero-art .art-meta span:last-child{text-align:left}}
+
+/* Keep disclosure text adjacent to the image and increase its contrast
+   explicitly in both tones, including the previous high-specificity rule. */
+.hero-art .art-meta,.hero-art .art-meta span{color:#aebfc4}
+:root[data-cv-theme="light"] .hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta span{color:#36594d!important}
+@media(min-width:821px){
+ .hero,:root[data-cv-theme="light"] .hero{padding:12px 0;gap:24px;margin-block:4px 6px}
+ .hero h1{font-size:clamp(2.3rem,4.2vw,3.85rem)}
+ .hero-art,:root[data-cv-theme="light"] .hero-art{width:100%;max-width:450px}
+ .observatory-stage{aspect-ratio:2.05/1;max-height:220px}
+ .observatory-material img{object-fit:cover;object-position:66% 50%}
+}
+@media(max-width:480px){
+ .hero-art,:root[data-cv-theme="light"] .hero-art{grid-template-columns:minmax(0,1fr) minmax(88px,.37fr)}
+ .hero-art .art-meta,:root[data-cv-theme="light"] .hero-art .art-meta{font-size:.62rem;line-height:1.35}
+ .observatory-stage{max-height:96px}
+}
+
+/* The loading and fulfilled metric surfaces use identical minimum tracks. */
+@media(min-width:1000px){.metrics .metric{min-height:102px}}

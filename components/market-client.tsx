@@ -44,11 +44,11 @@ export function LiveFeed({view,hero}:{view:"dashboard"|"directory"|"tracker";her
   const dominance=global?.dominance??(btc?.cap!=null&&total!==null&&total>0?btc.cap/total*100:null);
   const globalSource=statsReady?data!.source+(global?.timestamp?" · "+updated(global.timestamp):" · Global update time not reported"):null;
   return <>
-    <DataStatus label={label}>{demo?"Synthetic prices and charts · Not market quotes":provider?data!.source+" · "+updated(data!.stamp)+(error?" · Last verified snapshot; refresh unavailable.":" · Provider snapshot; not an execution price."):loading?"Requesting provider quotes.":"Provider prices aren’t available. Sample prices are not shown unless you choose them."}</DataStatus>
+    <div className={styles.feedRail}><DataStatus label={label}>{demo?"Synthetic prices and charts · Not market quotes":provider?data!.source+" · "+updated(data!.stamp)+(error?" · Last verified snapshot; refresh unavailable.":" · Provider snapshot; not an execution price."):loading?"Requesting provider quotes.":"Provider prices aren’t available. Sample prices are not shown unless you choose them."}</DataStatus>
     <div className={styles.feedActions}>
       <button type="button" data-cv-auto-safe="true" onClick={()=>setDemo(!demo)}>{demo?"Back to provider":"View sample market"}</button>
       {!demo&&!loading&&<button type="button" data-cv-auto-safe="true" onClick={retry}>Refresh quotes</button>}
-    </div>
+    </div></div>
     {hero}
     {view==="dashboard"&&(emphasis?<Tape assets={active}/>:<div className="tape tape-pending" aria-label="Market tape"><span className="tape-name">MARKET TAPE</span><span>{loading?"Awaiting provider quotes":"Provider quotes unavailable"}</span></div>)}
     {view==="dashboard"&&<Stats pending={!emphasis&&loading} items={emphasis?[

@@ -101,3 +101,45 @@
 :global(html[data-cv-theme="light"]) .status[data-feed-state="delayed"]{--feed-dot:#80510d}
 :global(html[data-cv-theme="light"]) .status[data-feed-state="unavailable"]{--feed-dot:#a3253e}
 :global(html[data-cv-theme="light"]) .statusLabel{color:var(--feed-dot)}
+
+/* Original Signal Observatory: layered ellipsoid points, faceted optical core,
+   and two orbital tracks. Geometry only; no data or text moves. */
+.fieldGrid{opacity:.37}
+.dotField{transform-box:view-box;transform-origin:264px 143px;animation:field-precess 10s ease-in-out infinite alternate}
+.frontPoint{fill:#c0f986;opacity:.76}
+.backPoint{fill:#9a83de;opacity:.42}
+.relayCore{transform-box:view-box;transform-origin:264px 143px;animation:core-orbit 8s ease-in-out infinite alternate}
+.coreShell{fill:#13202a;stroke:#b9b2f4;stroke-width:1.8}
+.coreLight{fill:#b5e5bd;fill-opacity:.68;stroke:#e6ffd9;stroke-width:.6}
+.coreTop{fill:#8f81c9;fill-opacity:.82;stroke:#cdd2fa;stroke-width:.6}
+.coreFace{fill:#3a6266;fill-opacity:.92;stroke:#b5d7bc;stroke-width:.7}
+.coreShade{fill:#29253e;stroke:#aa95ed;stroke-width:.7}
+.coreMark{stroke:#c6fb7e;stroke-width:2;fill:#101a22;fill-opacity:.88}
+.coreGem{fill:#dcffc0}
+@keyframes field-precess{from{transform:rotate(-8deg) scale(.98)}to{transform:rotate(9deg) scale(1.035)}}
+@keyframes core-orbit{from{transform:rotate(-4deg) scale(.96)}to{transform:rotate(4deg) scale(1.04)}}
+:global(html[data-cv-motion="gentle"]) :is(.dotField,.relayCore){transform:none;animation:gentle-glow 5s ease-in-out infinite alternate}
+[data-orbit-active="false"] :is(.dotField,.relayCore){animation-play-state:paused!important}
+
+/* The data provenance and explicit sample toggle remain adjacent and readable. */
+.feedRail{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 4px}
+.feedRail .feedActions{margin:0}
+@media(max-width:480px){.feedRail{gap:4px}.feedRail .status{margin:0;max-width:100%}}
+
+/* The provider state changes at startup: keep the sample/retry controls in
+   a fixed desktop column instead of shifting them as labels grow. */
+@media(min-width:1000px){
+ .feedRail{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:12px;align-items:center;min-height:52px}
+ .feedRail .status{min-height:44px;align-content:center;margin:0}
+ .feedRail .feedActions{justify-self:start;min-height:44px;align-items:center}
+}
+@media(max-width:999px){.feedRail{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:4px}.feedRail .status{margin:0;min-height:52px;align-content:center}}
+
+/* At handheld widths the provider label and the long status message
+   occupy stable rows in every state, including before hydration. */
+@media(max-width:480px){
+ .feedRail .status{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:2px;min-height:72px;width:100%}
+ .feedRail .statusDetail{min-height:36px}
+ .feedRail .statusDetail::before{display:none}
+}
+@media(max-width:360px){.feedRail .status{min-height:89px}.feedRail .statusDetail{min-height:54px}}

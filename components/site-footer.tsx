@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import {MotionControl} from "./motion-control";
 import { type ReactNode, useId, useRef, useEffect } from "react";
 
 const coinlore = "https://www.coinlore.com/cryptocurrency-data-api";
@@ -91,7 +90,6 @@ export function SiteFooter() {
             <h2>Site policies</h2>
             <Privacy />
             <Terms />
-            <MotionControl/>
           </nav>
         </div>
       </div>

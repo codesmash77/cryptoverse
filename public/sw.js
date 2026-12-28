@@ -1,7 +1,7 @@
 // Deliberately cache one public, self-contained HTML document and nothing else.
 const CACHE_PREFIX = "cryptoverse-offline-";
-const VERSION = "400469d6ba289396";
-const PREVIOUS = "ee0dede35546799d", UPDATE_SCHEMA=1;
+const VERSION = "67fb35674fed7694";
+const PREVIOUS = "400469d6ba289396", UPDATE_SCHEMA=1;
 const CACHE = CACHE_PREFIX + VERSION;
 const FALLBACK = "/offline.html";
 // Non-HTML transport avoids provider/browser-only HTML transformations. The
